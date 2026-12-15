@@ -40,6 +40,10 @@ size differs from the owner's file; benchmark rows label it as synthetic.
 | `truncated.gif` | 60% of `variable-delays.gif` | Truncated GIF rejection |
 | `oversized-memory.gif` | 4096×4096 screen, 875 tiny frames (~20 KiB) | Decoded-memory guardrail (≈335 MB estimate > 320 MB limit) |
 | `too-many-frames.gif` | 240×240 screen, 1201 tiny frames | Frame-count guardrail (limit 1200) |
+| `delta-transparency-240.gif` | 240×240, 12 f, 960 ms, 16-colour global palette, transparent index 15 | M2.1 transparent delta frames: full opaque frame 0 then 11 partial `{32,24,176,144}` frames (disposal 1) that retain untouched pixels |
+| `delta-disposal-mixed.gif` | 240×240, 11 f, 1100 ms, global palette, transparent index 15 | M2.1 mixed disposal modes `[0,0,2,3,1,1,3,1,0,2,1]` with partial transparent frames, clear-to-transparent and restore-snapshot |
+| `delta-local-palettes.gif` | 240×240, 8 f, 640 ms, per-frame local palettes | M2.1 local colour tables with different transparent indices `[3,7,1,9,2,11,5]` and rotated palettes |
+| `delta-transparent-base.gif` | 240×240, 6 f, 600 ms, global palette, transparent index 0 | M2.1 transparent logical-screen base with partial delta frames painting opaque shapes |
 
 ## Photo fixtures (`tools/generate_m2_photos.py`)
 

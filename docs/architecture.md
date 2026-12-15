@@ -109,8 +109,8 @@ interface StudioSnapshot {
 **Animated GIF engine (`decodeAndTransformGif` + `encodeGifFrames`)**
 
 - Structure probe via `omggif` (dimensions, frames, delays, loop count, disposal modes, frame rect bounds), delay normalisation (0/1 cs → 100 ms), trimming with proportional clipping of boundary frames, and `planFps` resampling to 5/10/12/15/20 FPS or original timing with total duration preserved (±5 ms).
-- Decode/composite: frames needed by the trim window are composited onto a source-sized RGBA surface applying previous-frame disposal (keep / clear rect / restore snapshot), partial frame rectangles and 1-bit transparency, then transformed per frame into 240 × 240 output RGBA frames.
-- Encode: real per-frame quantisation (`gifenc`), Floyd–Steinberg serpentine dithering or nearest mapping, palette sizes 16–256, per-frame or shared global palette, optional 1-bit transparency (reserved palette slot, disposal 2), source loop count preserved, real LZW output.
+- Decode/composite: frames needed by the trim window are composited onto a transparent source-sized RGBA surface applying previous-frame disposal (keep / clear rect to transparent / restore snapshot) and 1-bit transparency; frame rectangles are **not** cleared before blitting, so transparent delta pixels retain the pixels underneath (M2.1 fix). Logical-screen background index is ignored, matching browser `ImageDecoder` behaviour. Frames are then transformed per frame into 240 × 240 output RGBA frames.
+- Encode: real per-frame quantisation (`gifenc`), Floyd–Steinberg serpentine dithering or nearest mapping, palette sizes 16–256, per-frame or shared global palette, source loop count preserved, real LZW output. Opaque multi-frame animations are written as inter-frame delta frames (full frame 0, then top-left anchored changed-region frames with a reserved transparent index, disposal 1, and 1×1 frames for unchanged timing) so re-encoding keeps the compression of the source; transparency-preserved animations use full frames with a reserved transparent slot and disposal 2.
 - Pass-through: preservation enabled, default transform, no trim, original timing and transparency kept → original bytes returned untouched. Any explicit edit forces a re-encode.
 - Guardrails: ≤ 1200 frames, ≤ 4096 px source, estimated decoded memory ≤ 320 MiB checked before allocation.
 
@@ -192,7 +192,8 @@ Design constraints for M3:
 ## 5. Known architectural limitations
 
 - Simulator timers only run while the tab is open and are throttled in background tabs by the browser.
-- GIF re-encoding rebuilds full frames (no cross-frame delta optimisation), so forcing a re-encode of an already small source can increase its size; compliant sources pass through by default.
+- GIF re-encoding can still grow an already-optimal small source when upscaling, changing palette/format, or preserving transparency (full disposal-2 frames); opaque animations use delta frames so pixel-art/noise animations re-encode near or below source size. Compliant sources pass through byte-for-byte by default.
+- `gifenc.quantize` can be slow on frames with thousands of interpolated colours (e.g. smooth 3× zoom of a high-entropy GIF); this is a pre-existing library cost, not addressed in M2.1.
 - GIF loop count is preserved but cannot be overridden per asset; rendering-mode changes at 1:1 on a compliant 240 × 240 item still pass through because no resampling occurs.
 - Source guardrails (20 MiB, 4096 px, 1200 frames, 320 MiB estimate) are browser-side policy limits, not ESP32-S3 limits; the memory figure is an estimate.
 - JPEG/PNG output bytes come from the browser canvas encoder and can vary slightly by browser/version.

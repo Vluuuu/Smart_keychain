@@ -300,7 +300,7 @@ test.describe('Media Editor', () => {
     expect(errors).toEqual([]);
   });
 
-  test('auto-tunes a zoomed GIF with reported trade-offs and explains when a manual setting cannot reach 512 KB', async ({ page }) => {
+  test('re-encodes a zoomed GIF with High Quality under 512 KB and reports honest compression', async ({ page }) => {
     test.setTimeout(120_000);
     const errors = trackErrors(page);
     await openApp(page, '#/library');
@@ -321,35 +321,37 @@ test.describe('Media Editor', () => {
     await expect(save).toBeEnabled({ timeout: 20_000 });
     await expect(page.getByTestId('stat-compression')).toHaveText('Original bytes kept');
 
-    // High Quality plus a 3× zoom makes the re-encode exceed 512 KB; auto-tune
-    // disables dithering to stay within the limit and reports the trade-off.
+    // High Quality plus a 3× zoom forces a re-encode. With inter-frame delta
+    // encoding the 48-frame output stays well under 512 KB, so no automatic
+    // trade-offs are needed and the result is smaller than the 105 KB source.
     await page.getByTestId('preset-high').click();
     const zoom = page.getByLabel('Zoom');
     await zoom.focus();
     await zoom.press('End');
     await expect(zoom).toHaveValue('300');
     await expect(page.getByTestId('stat-preset')).toHaveText('High Quality');
-    const tradeoffs = page.getByTestId('editor-tradeoffs');
-    await expect(tradeoffs).toContainText('Dithering disabled to save space.', { timeout: 20_000 });
+    await expect(page.getByTestId('stat-compression')).toContainText('smaller', { timeout: 20_000 });
+    await expect(page.getByTestId('editor-tradeoffs')).toHaveCount(0);
+    await expect(page.getByTestId('editor-unreachable')).toHaveCount(0);
     await expect(page.getByTestId('stat-frames')).toHaveText('48');
     await expect(page.getByTestId('stat-duration')).toHaveText('3.0 s');
-    const autoBytes = parseSizeLabel(await page.getByTestId('stat-output-size').innerText());
+    await expect(page.getByTestId('stat-processing')).toContainText('1 attempt');
+    const autoLabel = (await page.getByTestId('stat-output-size').innerText()).trim();
+    const autoBytes = parseSizeLabel(autoLabel);
     expect(autoBytes).toBeLessThanOrEqual(512 * 1024);
-    await expect(page.getByTestId('stat-compression')).toContainText('larger');
     await expect(save).toBeEnabled();
 
-    // With auto-tune off the same High Quality settings cannot reach the target.
+    // Manual settings: disabling auto-tune and lowering the palette still fits.
     await page.locator('label.check', { hasText: 'Auto-tune to 512 KB' }).click();
     await expect(page.getByTestId('toggle-auto-tune')).not.toBeChecked();
-    const unreachable = page.getByTestId('editor-unreachable');
-    await expect(unreachable).toBeVisible({ timeout: 20_000 });
-    await expect(unreachable).toContainText('Could not reach 512 KB');
-    await expect(unreachable).toContainText('Trim the animation or reduce the frame rate manually.');
-    const manualBytes = parseSizeLabel(await page.getByTestId('stat-output-size').innerText());
-    expect(manualBytes).toBeGreaterThan(512 * 1024);
+    await page.getByTestId('gif-palette').selectOption('64');
+    await expect(page.getByTestId('stat-effective')).toContainText('64 colours', { timeout: 20_000 });
+    await expect(page.getByTestId('editor-unreachable')).toHaveCount(0);
     await expect(page.getByTestId('editor-tradeoffs')).toHaveCount(0);
     await expect(page.getByTestId('stat-frames')).toHaveText('48');
     await expect(page.getByTestId('stat-duration')).toHaveText('3.0 s');
+    const manualBytes = parseSizeLabel(await page.getByTestId('stat-output-size').innerText());
+    expect(manualBytes).toBeLessThanOrEqual(512 * 1024);
     await expect(save).toBeEnabled();
 
     expect(errors).toEqual([]);

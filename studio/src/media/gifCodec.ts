@@ -22,6 +22,10 @@ export interface GifStructureFrame {
   y: number;
   width: number;
   height: number;
+  /** GCE transparent colour index within the frame's active palette, or null. */
+  transparentIndex: number | null;
+  /** True when the frame carries its own local colour table. */
+  hasLocalPalette: boolean;
 }
 
 export interface GifStructure {
@@ -96,6 +100,11 @@ export function readGifStructure(bytes: Uint8Array): GifStructure {
       y: info.y,
       width: info.width,
       height: info.height,
+      transparentIndex:
+        info.transparent_index === null || info.transparent_index === undefined
+          ? null
+          : info.transparent_index,
+      hasLocalPalette: Boolean(info.has_local_palette),
     });
   }
 
@@ -120,6 +129,153 @@ export function estimateGifMemoryBytes(
 export interface TransformedGifFrame {
   data: Uint8ClampedArray;
   delayMs: number;
+}
+
+export interface DecodedSourceFrame {
+  /** Copy of the composited logical-screen RGBA canvas after this frame. */
+  data: Uint8ClampedArray;
+  delayMs: number;
+  disposal: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  transparentIndex: number | null;
+  hasLocalPalette: boolean;
+}
+
+export interface DecodedSourceClip {
+  width: number;
+  height: number;
+  loopCount: number | null;
+  durationMs: number;
+  frames: DecodedSourceFrame[];
+}
+
+/**
+ * Stateful GIF89a frame compositor. Frames must be rendered in sequence
+ * (0, 1, 2, …). It keeps one logical-screen RGBA canvas plus a snapshot only
+ * while a "restore to previous" frame is on screen, so memory stays at two
+ * source-sized buffers regardless of frame count.
+ *
+ * Compositing rules (verified pixel-for-pixel against Chrome's ImageDecoder
+ * and Pillow on disposal/background/transparency probes):
+ *  - The logical screen starts fully transparent. The Logical Screen
+ *    Descriptor's background colour index is not used: browsers and web GIF
+ *    decoders clear disposal-2 areas to transparent, and the studio renders in
+ *    the browser. Forcing an opaque background here would corrupt the alpha of
+ *    genuinely transparent animations.
+ *  - Before frame i is drawn, frame i-1's disposal is applied:
+ *      0/1 (and reserved 4–7): leave the canvas untouched;
+ *      2 (restore to background): clear frame i-1's rectangle to transparent;
+ *      3 (restore to previous): restore the snapshot taken before frame i-1.
+ *  - A frame with disposal 3 snapshots the canvas before it is drawn.
+ *  - Frame pixels are blitted with omggif, which writes opaque pixels inside
+ *    the frame rectangle and skips transparent-index pixels (in the frame's
+ *    active global or local palette) so whatever is underneath is retained.
+ *    Pixels outside the frame rectangle are never touched. The frame rectangle
+ *    is deliberately NOT cleared first: partial delta frames rely on retained
+ *    pixels, and clearing would punch transparent holes through them.
+ */
+class GifFrameCompositor {
+  private readonly reader: GifReader;
+  private readonly structure: GifStructure;
+  private readonly canvas: Uint8ClampedArray<ArrayBuffer>;
+  private snapshot: Uint8ClampedArray<ArrayBuffer> | null = null;
+  private previousDisposal = 0;
+  private previousRect = { x: 0, y: 0, width: 0, height: 0 };
+  private nextIndex = 0;
+
+  constructor(bytes: Uint8Array, structure: GifStructure) {
+    this.structure = structure;
+    this.reader = new GifReader(bytes);
+    this.canvas = new Uint8ClampedArray(structure.width * structure.height * 4);
+  }
+
+  /** Composite the next frame and return the shared canvas (do not mutate). */
+  next(): Uint8ClampedArray<ArrayBuffer> {
+    const index = this.nextIndex;
+    const frame = this.structure.frames[index];
+    if (!frame) {
+      throw new MediaEngineError('internal', `GIF frame ${index + 1} is out of range.`);
+    }
+
+    if (index > 0) {
+      if (this.previousDisposal === 2) {
+        this.clearRect(
+          this.previousRect.x,
+          this.previousRect.y,
+          this.previousRect.width,
+          this.previousRect.height,
+        );
+      } else if (this.previousDisposal === 3) {
+        if (this.snapshot) this.canvas.set(this.snapshot);
+        else this.canvas.fill(0);
+      }
+    }
+
+    if (frame.disposal === 3) {
+      this.snapshot = this.canvas.slice();
+    }
+
+    try {
+      this.reader.decodeAndBlitFrameRGBA(index, this.canvas);
+    } catch (error) {
+      throw new MediaEngineError(
+        'corrupt',
+        error instanceof Error
+          ? `GIF frame ${index + 1} could not be decoded: ${error.message}`
+          : `GIF frame ${index + 1} could not be decoded.`,
+      );
+    }
+
+    this.previousDisposal = frame.disposal;
+    this.previousRect = { x: frame.x, y: frame.y, width: frame.width, height: frame.height };
+    this.nextIndex += 1;
+    return this.canvas;
+  }
+
+  private clearRect(x: number, y: number, width: number, height: number): void {
+    const screenWidth = this.structure.width;
+    const start = y * screenWidth + x;
+    for (let row = 0; row < height; row += 1) {
+      const from = (start + row * screenWidth) * 4;
+      this.canvas.fill(0, from, from + width * 4);
+    }
+  }
+}
+
+/**
+ * Decode and composite every frame of a GIF at its source resolution.
+ * Pure function (no canvas required) used by regression tests and benchmarks
+ * to verify pixel content against an independent reference decoder.
+ */
+export function decodeGifSourceFrames(bytes: Uint8Array): DecodedSourceClip {
+  const structure = readGifStructure(bytes);
+  const compositor = new GifFrameCompositor(bytes, structure);
+  const frames: DecodedSourceFrame[] = [];
+  for (let i = 0; i < structure.frames.length; i += 1) {
+    const frame = structure.frames[i] as GifStructureFrame;
+    const canvas = compositor.next();
+    frames.push({
+      data: canvas.slice(),
+      delayMs: frame.delayMs,
+      disposal: frame.disposal,
+      x: frame.x,
+      y: frame.y,
+      width: frame.width,
+      height: frame.height,
+      transparentIndex: frame.transparentIndex,
+      hasLocalPalette: frame.hasLocalPalette,
+    });
+  }
+  return {
+    width: structure.width,
+    height: structure.height,
+    loopCount: structure.loopCount,
+    durationMs: structure.durationMs,
+    frames,
+  };
 }
 
 export interface DecodedGifClip {
@@ -150,17 +306,18 @@ export interface DecodeGifOptions {
 }
 
 /**
- * Decode an animated GIF with correct disposal compositing (partial frames,
- * restore-background and restore-previous), apply the shared 240 × 240
- * transform to every frame inside the trim window, and return RGBA frames.
+ * Decode an animated GIF with correct GIF89a disposal compositing (partial
+ * delta frames, restore-background and restore-previous, global/local palette
+ * transparency), apply the shared 240 × 240 transform to every frame inside
+ * the trim window, and return RGBA frames.
  *
  * Only output-sized frames are retained; the source compositing buffers are
- * reused, keeping memory bounded by 2 × source frame + N × 240² RGBA.
+ * reused (canvas + optional disposal-3 snapshot), keeping memory bounded by
+ * 2 × source frame + N × 240² RGBA.
  */
 export function decodeAndTransformGif(options: DecodeGifOptions): DecodedGifClip {
   const { bytes } = options;
   const structure = readGifStructure(bytes);
-  const reader = new GifReader(bytes);
   const srcW = structure.width;
   const srcH = structure.height;
 
@@ -184,51 +341,18 @@ export function decodeAndTransformGif(options: DecodeGifOptions): DecodedGifClip
     if (kept.frameIndex > maxNeeded) maxNeeded = kept.frameIndex;
   }
 
-  const current = new Uint8ClampedArray(srcW * srcH * 4);
-  let snapshot: Uint8ClampedArray | null = null;
-  let previousDisposal = 0;
-  let previousRect = { x: 0, y: 0, width: 0, height: 0 };
-
+  // Every frame from 0 up to maxNeeded must be composited in order so the
+  // canvas state at the first kept frame (and any disposal-3 snapshot) is
+  // correct, even when trimming skips earlier frames from the output.
+  const compositor = new GifFrameCompositor(bytes, structure);
   const sourceSurface = createSurface(srcW, srcH);
   const outputSurface = createSurface(DISPLAY_SIZE, DISPLAY_SIZE);
   const frames: TransformedGifFrame[] = [];
 
-  const clearRect = (x: number, y: number, w: number, h: number) => {
-    const start = y * srcW + x;
-    for (let row = 0; row < h; row += 1) {
-      const from = (start + row * srcW) * 4;
-      current.fill(0, from, from + w * 4);
-    }
-  };
-
   for (let i = 0; i <= maxNeeded; i += 1) {
     if (options.isCancelled?.()) throw new MediaEngineCancelledError();
 
-    if (i > 0) {
-      if (previousDisposal === 2) {
-        clearRect(previousRect.x, previousRect.y, previousRect.width, previousRect.height);
-      } else if (previousDisposal === 3 && snapshot) {
-        current.set(snapshot);
-      }
-    }
-
-    const frame = structure.frames[i] as GifStructureFrame;
-    if (frame.disposal === 3) {
-      snapshot = current.slice();
-    }
-    // A frame's own rectangle is always cleared before its pixels are drawn;
-    // omggif leaves transparent pixels untouched.
-    clearRect(frame.x, frame.y, frame.width, frame.height);
-    try {
-      reader.decodeAndBlitFrameRGBA(i, current);
-    } catch (error) {
-      throw new MediaEngineError(
-        'corrupt',
-        error instanceof Error
-          ? `GIF frame ${i + 1} could not be decoded: ${error.message}`
-          : `GIF frame ${i + 1} could not be decoded.`,
-      );
-    }
+    const current = compositor.next();
 
     const delay = delayByFrame.get(i);
     if (delay !== undefined && i >= minNeeded) {
@@ -247,8 +371,6 @@ export function decodeAndTransformGif(options: DecodeGifOptions): DecodedGifClip
       frames.push({ data: out.data, delayMs: delay });
     }
 
-    previousDisposal = frame.disposal;
-    previousRect = { x: frame.x, y: frame.y, width: frame.width, height: frame.height };
     options.onProgress?.((i + 1) / (maxNeeded + 1));
   }
 

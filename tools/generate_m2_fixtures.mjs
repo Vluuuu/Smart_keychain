@@ -64,6 +64,7 @@ function writeGif(fileName, { width, height, loop, palette, frames }) {
       delay: frame.delayCs ?? 0,
       disposal: frame.disposal ?? 1,
     };
+    if (frame.palette) options.palette = padPalette(frame.palette);
     if (frame.transparentIndex !== undefined) options.transparent = frame.transparentIndex;
     writer.addFrame(frame.x ?? 0, frame.y ?? 0, frame.w, frame.h, frame.pixels, options);
   }
@@ -540,6 +541,432 @@ function buildPartialDisposalFinite() {
 }
 
 // ---------------------------------------------------------------------------
+// 6a. Delta-transparency regression fixture (the M2.1 compositing bug)
+//     240 × 240, 12 frames, 960 ms, 16-colour global palette, loop forever.
+//     Frame 0 is a full opaque scene. Frames 1..11 are partial rectangles that
+//     paint only moving shapes; every other pixel in the rectangle uses the
+//     reserved transparent index 15, so it must RETAIN what is underneath.
+//     A bottom panel is never covered by delta frames and must survive too.
+// ---------------------------------------------------------------------------
+
+function buildDeltaTransparency240() {
+  const SIZE = 240;
+  const palette = [
+    [10, 14, 24], // 0 deep navy background
+    [18, 28, 46], // 1 panel
+    [28, 44, 70], // 2 grid line
+    [90, 170, 255], // 3 sky blue
+    [60, 220, 170], // 4 teal
+    [215, 255, 99], // 5 lime
+    [255, 180, 84], // 6 amber
+    [255, 111, 97], // 7 coral
+    [242, 242, 238], // 8 white
+    [150, 100, 255], // 9 violet
+    [196, 204, 204], // 10 light grey
+    [120, 130, 134], // 11 grey
+    [30, 80, 54], // 12 deep green
+    [92, 220, 108], // 13 green
+    [150, 40, 34], // 14 dark red
+    [255, 0, 255], // 15 reserved transparent index (never painted)
+  ];
+  const FRAMES = 12;
+  const cx = 120;
+  const cy = 100;
+
+  const base = fill(SIZE, SIZE, 0);
+  for (let i = 0; i < SIZE; i += 1) {
+    for (let j = 0; j < SIZE; j += 16) {
+      base[j * SIZE + i] = 2;
+      base[i * SIZE + j] = 2;
+    }
+  }
+  // Static concentric emblem in the top area — the content the rect-clear bug
+  // used to punch out to transparency.
+  for (let y = 0; y < SIZE; y += 1) {
+    for (let x = 0; x < SIZE; x += 1) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= 58) base[y * SIZE + x] = 1;
+      if (d <= 52 && d > 46) base[y * SIZE + x] = 4;
+      if (d <= 40) base[y * SIZE + x] = 3;
+      if (d <= 28) base[y * SIZE + x] = 8;
+      if (d <= 16) base[y * SIZE + x] = 9;
+    }
+  }
+  // Bottom panel, never touched after frame 0 (must be retained from frame 0).
+  for (let y = 176; y < 232; y += 1) {
+    for (let x = 20; x < 220; x += 1) {
+      base[y * SIZE + x] = ((x >> 3) + (y >> 3)) % 2 === 0 ? 12 : 13;
+    }
+  }
+  for (let y = 176; y < 232; y += 1) {
+    for (let x = 20; x < 220; x += 1) {
+      if (y === 176 || y === 231 || x === 20 || x === 219) base[y * SIZE + x] = 10;
+    }
+  }
+
+  const frames = [{ x: 0, y: 0, w: SIZE, h: SIZE, delayCs: 8, disposal: 1, pixels: base }];
+  const rect = { x: 32, y: 24, w: 176, h: 144 };
+  for (let f = 1; f < FRAMES; f += 1) {
+    const angle = (f / (FRAMES - 1)) * Math.PI * 2;
+    const pixels = fill(rect.w, rect.h, 15); // transparent index: retain previous pixels
+    const put = (gx, gy, index) => {
+      const px = gx - rect.x;
+      const py = gy - rect.y;
+      if (px >= 0 && py >= 0 && px < rect.w && py < rect.h) pixels[py * rect.w + px] = index;
+    };
+    // Rotating pointer from the emblem centre.
+    for (let r = 20; r < 64; r += 1) {
+      const px = Math.round(cx + Math.cos(angle) * r);
+      const py = Math.round(cy + Math.sin(angle) * r);
+      put(px, py, 7);
+      put(px + 1, py, 6);
+    }
+    // Orbiting dot.
+    const ox = Math.round(cx + Math.cos(angle * 2) * 66);
+    const oy = Math.round(cy + Math.sin(angle * 2) * 52);
+    for (let sy = -5; sy <= 5; sy += 1) {
+      for (let sx = -5; sx <= 5; sx += 1) {
+        if (sx * sx + sy * sy <= 25) put(ox + sx, oy + sy, 5);
+      }
+    }
+    // Pulsing arc with transparent gaps inside the rectangle.
+    for (let a = 0; a < 20; a += 1) {
+      const t = angle + a * 0.05;
+      put(Math.round(cx + Math.cos(t) * 48), Math.round(cy + Math.sin(t) * 48), 10);
+    }
+    frames.push({ ...rect, delayCs: 8, disposal: 1, pixels, transparentIndex: 15 });
+  }
+  return writeGif('delta-transparency-240.gif', {
+    width: SIZE,
+    height: SIZE,
+    loop: 0,
+    palette,
+    frames,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 6b. Delta frames with mixed disposal modes 0, 1, 2 and 3
+//     240 × 240, 10 frames, 1000 ms, global palette, loop forever.
+//     Exercises disposal-2 clear-to-transparent, disposal-3 restore-to-previous
+//     (including restoring a state that contains transparent areas), and
+//     transparent-index retention across overlapping partial rectangles.
+// ---------------------------------------------------------------------------
+
+function buildDeltaDisposalMixed() {
+  const SIZE = 240;
+  const palette = [
+    [12, 16, 28], // 0 background
+    [22, 34, 54], // 1 panel
+    [40, 60, 90], // 2 grid
+    [90, 170, 255], // 3 blue
+    [60, 220, 170], // 4 teal
+    [215, 255, 99], // 5 lime
+    [255, 180, 84], // 6 amber
+    [255, 111, 97], // 7 coral
+    [242, 242, 238], // 8 white
+    [150, 100, 255], // 9 violet
+    [196, 204, 204], // 10 light grey
+    [120, 130, 134], // 11 grey
+    [92, 220, 108], // 12 green
+    [198, 255, 176], // 13 pale green
+    [150, 40, 34], // 14 dark red
+    [255, 0, 255], // 15 transparent index (never painted)
+  ];
+  const T = 15;
+  const frames = [];
+
+  const drawDisc = (pixels, w, h, cx, cy, radius, ring, fillIndex) => {
+    for (let py = 0; py < h; py += 1) {
+      for (let px = 0; px < w; px += 1) {
+        const dx = px - cx;
+        const dy = py - cy;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d <= radius) pixels[py * w + px] = d > radius - 6 ? ring : fillIndex;
+      }
+    }
+  };
+
+  // Frame 0: full opaque background with grid (disposal 0 = leave).
+  {
+    const pixels = fill(SIZE, SIZE, 0);
+    for (let i = 0; i < SIZE; i += 1) {
+      for (let j = 0; j < SIZE; j += 20) {
+        pixels[j * SIZE + i] = 2;
+        pixels[i * SIZE + j] = 2;
+      }
+    }
+    frames.push({ x: 0, y: 0, w: SIZE, h: SIZE, delayCs: 10, disposal: 0, pixels });
+  }
+  // Frame 1: partial rect A with transparent index, disposal 0 (leave).
+  {
+    const rect = { x: 40, y: 30, w: 110, h: 90 };
+    const pixels = fill(rect.w, rect.h, T);
+    drawDisc(pixels, rect.w, rect.h, 55, 45, 30, 7, 3);
+    frames.push({ ...rect, delayCs: 10, disposal: 0, pixels, transparentIndex: T });
+  }
+  // Frame 2: partial rect B, disposal 2 (clear B to transparent afterwards).
+  {
+    const rect = { x: 100, y: 80, w: 110, h: 100 };
+    const pixels = fill(rect.w, rect.h, T);
+    drawDisc(pixels, rect.w, rect.h, 55, 50, 34, 5, 4);
+    frames.push({ ...rect, delayCs: 10, disposal: 2, pixels, transparentIndex: T });
+  }
+  // Frame 3: partial rect C drawn over the cleared area, disposal 3. The
+  // snapshot is taken before frame 3 (i.e. after frame 2's disposal 2), so
+  // after frame 3 the cleared-to-transparent area is restored for frame 4.
+  {
+    const rect = { x: 130, y: 120, w: 70, h: 60 };
+    const pixels = fill(rect.w, rect.h, T);
+    drawDisc(pixels, rect.w, rect.h, 35, 30, 24, 6, 9);
+    frames.push({ ...rect, delayCs: 10, disposal: 3, pixels, transparentIndex: T });
+  }
+  // Frame 4: partial rect C2 over the restored (partly transparent) state.
+  {
+    const rect = { x: 50, y: 40, w: 100, h: 70 };
+    const pixels = fill(rect.w, rect.h, T);
+    drawDisc(pixels, rect.w, rect.h, 50, 35, 28, 6, 3);
+    frames.push({ ...rect, delayCs: 10, disposal: 1, pixels, transparentIndex: T });
+  }
+  // Frame 5: full opaque frame, disposal 1 (left in place).
+  {
+    const pixels = fill(SIZE, SIZE, 1);
+    for (let y = 0; y < SIZE; y += 1) {
+      for (let x = 0; x < SIZE; x += 1) {
+        if ((x + y) % 24 < 2) pixels[y * SIZE + x] = 2;
+      }
+    }
+    for (let y = 60; y < 180; y += 1) {
+      for (let x = 60; x < 180; x += 1) {
+        const d = Math.sqrt((x - 120) ** 2 + (y - 120) ** 2);
+        if (d < 48) pixels[y * SIZE + x] = d < 20 ? 8 : 3;
+      }
+    }
+    frames.push({ x: 0, y: 0, w: SIZE, h: SIZE, delayCs: 10, disposal: 1, pixels });
+  }
+  // Frame 6: partial rect D over frame 5, disposal 3. The snapshot is frame 5's
+  // fully opaque state, so frame 7 must see frame 5 again, not this disc.
+  {
+    const rect = { x: 60, y: 60, w: 120, h: 80 };
+    const pixels = fill(rect.w, rect.h, T);
+    drawDisc(pixels, rect.w, rect.h, 60, 40, 28, 10, 5);
+    frames.push({ ...rect, delayCs: 10, disposal: 3, pixels, transparentIndex: T });
+  }
+  // Frame 7: partial rect E over the restored opaque frame-5 state.
+  {
+    const rect = { x: 30, y: 150, w: 180, h: 60 };
+    const pixels = fill(rect.w, rect.h, T);
+    for (let py = 8; py < 52; py += 1) {
+      for (let px = 10; px < 170; px += 1) {
+        if ((px + py) % 16 < 4) pixels[py * rect.w + px] = 12;
+        if (py > 40) pixels[py * rect.w + px] = 13;
+      }
+    }
+    frames.push({ ...rect, delayCs: 10, disposal: 1, pixels, transparentIndex: T });
+  }
+  // Frame 8: partial rect F with disposal 0.
+  {
+    const rect = { x: 50, y: 40, w: 140, h: 120 };
+    const pixels = fill(rect.w, rect.h, T);
+    drawDisc(pixels, rect.w, rect.h, 70, 60, 40, 14, 6);
+    frames.push({ ...rect, delayCs: 10, disposal: 0, pixels, transparentIndex: T });
+  }
+  // Frame 9: partial rect G, disposal 2 (clear G afterwards).
+  {
+    const rect = { x: 140, y: 40, w: 80, h: 80 };
+    const pixels = fill(rect.w, rect.h, T);
+    drawDisc(pixels, rect.w, rect.h, 40, 40, 30, 9, 5);
+    frames.push({ ...rect, delayCs: 10, disposal: 2, pixels, transparentIndex: T });
+  }
+  // Frame 10: partial rect H overlapping the cleared G area, disposal 1.
+  {
+    const rect = { x: 160, y: 60, w: 60, h: 60 };
+    const pixels = fill(rect.w, rect.h, T);
+    drawDisc(pixels, rect.w, rect.h, 30, 30, 20, 8, 4);
+    frames.push({ ...rect, delayCs: 10, disposal: 1, pixels, transparentIndex: T });
+  }
+
+  return writeGif('delta-disposal-mixed.gif', {
+    width: SIZE,
+    height: SIZE,
+    loop: 0,
+    palette,
+    frames,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 6c. Delta frames using per-frame local palettes with different transparent
+//     indices (frame 1: index 3, frame 2: index 7, frame 3: index 1, …).
+//     240 × 240, 8 frames, 640 ms, loop forever.
+// ---------------------------------------------------------------------------
+
+function buildDeltaLocalPalettes() {
+  const SIZE = 240;
+  const globalPalette = [
+    [14, 18, 30], // 0
+    [26, 38, 60], // 1
+    [44, 66, 98], // 2
+    [90, 170, 255], // 3
+    [60, 220, 170], // 4
+    [215, 255, 99], // 5
+    [255, 180, 84], // 6
+    [255, 111, 97], // 7
+    [242, 242, 238], // 8
+    [150, 100, 255], // 9
+    [196, 204, 204], // 10
+    [120, 130, 134], // 11
+    [92, 220, 108], // 12
+    [198, 255, 176], // 13
+    [150, 40, 34], // 14
+    [80, 95, 120], // 15
+  ];
+  const frames = [];
+  // Frame 0: full opaque scene using the global palette.
+  {
+    const pixels = fill(SIZE, SIZE, 0);
+    for (let y = 0; y < SIZE; y += 1) {
+      for (let x = 0; x < SIZE; x += 1) {
+        const d = Math.sqrt((x - 120) ** 2 + (y - 120) ** 2);
+        if (d < 90) pixels[y * SIZE + x] = 1;
+        if (d < 70) pixels[y * SIZE + x] = 2;
+        if (d < 50) pixels[y * SIZE + x] = 4;
+        if (d < 26) pixels[y * SIZE + x] = 8;
+      }
+    }
+    frames.push({ x: 0, y: 0, w: SIZE, h: SIZE, delayCs: 8, disposal: 1, pixels });
+  }
+  // Frames 1..7: local palettes with a different ordering/transparent index.
+  const transparentIndices = [3, 7, 1, 9, 2, 11, 5];
+  const rects = [
+    { x: 20, y: 20, w: 130, h: 100 },
+    { x: 90, y: 70, w: 130, h: 110 },
+    { x: 40, y: 110, w: 140, h: 100 },
+    { x: 100, y: 30, w: 110, h: 120 },
+    { x: 30, y: 60, w: 150, h: 120 },
+    { x: 70, y: 90, w: 140, h: 110 },
+    { x: 50, y: 40, w: 140, h: 140 },
+  ];
+  for (let f = 1; f < 8; f += 1) {
+    const ti = transparentIndices[f - 1];
+    // Local palette: same 16 colours rotated so the transparent slot differs.
+    const local = globalPalette.map((_, i) => globalPalette[(i + f) % 16]);
+    // Keep index `ti` unused by painting (its colour is arbitrary; reserve magenta).
+    local[ti] = [255, 0, 255];
+    const rect = rects[f - 1];
+    const pixels = fill(rect.w, rect.h, ti);
+    const cx = Math.round(rect.w / 2);
+    const cy = Math.round(rect.h / 2);
+    const angle = (f / 7) * Math.PI * 2;
+    for (let py = 0; py < rect.h; py += 1) {
+      for (let px = 0; px < rect.w; px += 1) {
+        const dx = px - cx;
+        const dy = py - cy;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (Math.abs(d - 30) < 5) pixels[py * rect.w + px] = (ti + 1) % 16;
+        if (d < 12) pixels[py * rect.w + px] = (ti + 2) % 16;
+      }
+    }
+    for (let r = 8; r < 44; r += 1) {
+      const px = Math.round(cx + Math.cos(angle) * r);
+      const py = Math.round(cy + Math.sin(angle) * r);
+      if (px >= 0 && py >= 0 && px < rect.w && py < rect.h) pixels[py * rect.w + px] = (ti + 3) % 16;
+    }
+    frames.push({ ...rect, delayCs: 8, disposal: 1, pixels, transparentIndex: ti, palette: local });
+  }
+  return writeGif('delta-local-palettes.gif', {
+    width: SIZE,
+    height: SIZE,
+    loop: 0,
+    palette: globalPalette,
+    frames,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 6d. Delta frames over a genuinely transparent base
+//     240 × 240, 6 frames, 600 ms, global palette with transparent index 0.
+//     Frame 0 is full-frame with transparent background + opaque frame/shape;
+//     later partial frames retain both transparent and opaque pixels.
+// ---------------------------------------------------------------------------
+
+function buildDeltaTransparentBase() {
+  const SIZE = 240;
+  const palette = [
+    [0, 0, 0], // 0 transparent (unused colour)
+    [20, 26, 40], // 1 dark outline
+    [90, 170, 255], // 2 blue
+    [60, 220, 170], // 3 teal
+    [215, 255, 99], // 4 lime
+    [255, 180, 84], // 5 amber
+    [255, 111, 97], // 6 coral
+    [242, 242, 238], // 7 white
+    [150, 100, 255], // 8 violet
+    [196, 204, 204], // 9 light grey
+    [120, 130, 134], // 10 grey
+    [92, 220, 108], // 11 green
+    [198, 255, 176], // 12 pale green
+    [150, 40, 34], // 13 dark red
+    [30, 80, 54], // 14 deep green
+    [80, 95, 120], // 15 slate
+  ];
+  const frames = [];
+  // Frame 0: transparent background, opaque square ring and central diamond.
+  {
+    const pixels = fill(SIZE, SIZE, 0);
+    for (let y = 40; y < 200; y += 1) {
+      for (let x = 40; x < 200; x += 1) {
+        const edge = x < 52 || x >= 188 || y < 52 || y >= 188;
+        if (edge) pixels[y * SIZE + x] = 1;
+        else if ((x + y) % 32 === 0) pixels[y * SIZE + x] = 2;
+      }
+    }
+    for (let y = 84; y < 156; y += 1) {
+      for (let x = 84; x < 156; x += 1) {
+        const d = Math.abs(x - 120) + Math.abs(y - 120);
+        if (d < 30) pixels[y * SIZE + x] = d < 14 ? 7 : 4;
+      }
+    }
+    frames.push({ x: 0, y: 0, w: SIZE, h: SIZE, delayCs: 10, disposal: 1, pixels, transparentIndex: 0 });
+  }
+  // Frames 1..5: partial rect with transparent index 0; transparent pixels
+  // retain the transparent base or the opaque shapes from earlier frames.
+  const rect = { x: 56, y: 56, w: 128, h: 128 };
+  for (let f = 1; f < 6; f += 1) {
+    const angle = (f / 5) * Math.PI * 2;
+    const pixels = fill(rect.w, rect.h, 0);
+    const put = (gx, gy, index) => {
+      const px = gx - rect.x;
+      const py = gy - rect.y;
+      if (px >= 0 && py >= 0 && px < rect.w && py < rect.h) pixels[py * rect.w + px] = index;
+    };
+    // Orbiting block (opaque) moving inside the rectangle.
+    const ox = Math.round(120 + Math.cos(angle) * 40);
+    const oy = Math.round(120 + Math.sin(angle) * 40);
+    for (let sy = -8; sy <= 8; sy += 1) {
+      for (let sx = -8; sx <= 8; sx += 1) {
+        put(ox + sx, oy + sy, Math.abs(sx) === 8 || Math.abs(sy) === 8 ? 8 : 5);
+      }
+    }
+    // Crosshair lines through the transparent background (retains elsewhere).
+    for (let r = 0; r < 58; r += 1) {
+      put(120 + r, 120, 3);
+      put(120 - r, 120, 3);
+    }
+    frames.push({ ...rect, delayCs: 10, disposal: 1, pixels, transparentIndex: 0 });
+  }
+  return writeGif('delta-transparent-base.gif', {
+    width: SIZE,
+    height: SIZE,
+    loop: 0,
+    palette,
+    frames,
+  });
+}
+
+// ---------------------------------------------------------------------------
 // 7. High frame count GIF (200 frames, 20 ms each = 4 s)
 // ---------------------------------------------------------------------------
 
@@ -752,6 +1179,10 @@ buildNoisyOver512();
 buildVariableDelays();
 buildTransparent();
 buildPartialDisposalFinite();
+buildDeltaTransparency240();
+buildDeltaDisposalMixed();
+buildDeltaLocalPalettes();
+buildDeltaTransparentBase();
 buildHighFrameCount();
 buildPixelArtGif();
 buildZeroDelay();

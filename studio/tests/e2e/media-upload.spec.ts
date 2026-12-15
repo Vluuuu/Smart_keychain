@@ -46,19 +46,19 @@ test.describe('M2 media pipeline (upload)', () => {
 
     // 2. Large 1080×1080 GIF: downscaled and re-encoded under the target.
     await expect(rows.nth(1)).toContainText('GIF · 1080 × 1080 · 24 frames · 1.4 s · loops ∞ · 927 KB');
-    await expect(rows.nth(1).getByTestId('upload-output')).toContainText('GIF · 240 × 240 · 241 KB');
-    await expect(rows.nth(1).getByTestId('upload-output')).toContainText('74% smaller');
+    await expect(rows.nth(1).getByTestId('upload-output')).toContainText('GIF · 240 × 240 · 249 KB');
+    await expect(rows.nth(1).getByTestId('upload-output')).toContainText('73% smaller');
     await expect(rows.nth(1)).toContainText('24 frames · 1.4 s · 16.7 FPS · loops ∞');
 
     // 3. GIF over the 512 KB device limit: auto-tuned with reported trade-offs.
-    await expect(rows.nth(2).getByTestId('upload-output')).toContainText('GIF · 240 × 240 · 445 KB');
+    await expect(rows.nth(2).getByTestId('upload-output')).toContainText('GIF · 240 × 240 · 446 KB');
     await expect(rows.nth(2).getByTestId('upload-output')).toContainText('52% smaller');
     await expect(rows.nth(2)).toContainText('13 frames · 1.3 s · 10.2 FPS · loops ∞');
     await expect(rows.nth(2)).toContainText('Palette reduced');
     await expect(rows.nth(2)).toContainText('Frame rate reduced');
 
     // 4. Variable frame durations keep their total duration.
-    await expect(rows.nth(3).getByTestId('upload-output')).toContainText('GIF · 240 × 240 · 8.0 KB');
+    await expect(rows.nth(3).getByTestId('upload-output')).toContainText('GIF · 240 × 240 · 7.6 KB');
     await expect(rows.nth(3)).toContainText('6 frames · 800 ms · 7.5 FPS · loops ∞');
 
     // 5. Transparent GIF passes through with transparency intact.
@@ -104,10 +104,10 @@ test.describe('M2 media pipeline (upload)', () => {
       '240×240 · 3.0 s · 105 KB',
     );
     await expect(page.locator('[data-media-name="large-1080"] .media-card__meta')).toHaveText(
-      '240×240 · 1.4 s · 241 KB',
+      '240×240 · 1.4 s · 249 KB',
     );
     await expect(page.locator('[data-media-name="noisy-240-over512"] .media-card__meta')).toHaveText(
-      '240×240 · 1.3 s · 445 KB',
+      '240×240 · 1.3 s · 446 KB',
     );
     await expect(page.locator('[data-media-name="partial-disposal-finite"] .media-card__meta')).toHaveText(
       '240×240 · 960 ms · 5.2 KB',
@@ -249,7 +249,7 @@ test.describe('M2 media pipeline (upload)', () => {
     const rows = dialog.getByTestId('upload-row');
     await expect(dialog.getByTestId('upload-output')).toHaveCount(4, { timeout: 45_000 });
 
-    // Each optimised copy is 445 KB; only three fit in the remaining ~1.67 MB.
+    // Each optimised copy is 446 KB; only three fit in the remaining ~1.67 MB.
     await expect(dialog.locator('.upload__summary')).toContainText('3 of 4 valid files ready to add');
     await expect(dialog.locator('.upload__summary')).toContainText("1 won't fit");
     await expect(rows.nth(3)).toContainText('Not enough simulator storage.');

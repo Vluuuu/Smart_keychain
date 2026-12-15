@@ -78,15 +78,17 @@ declare module 'omggif' {
   }
 
   export interface GifWriterOptions {
-    palette?: number[];
-    loop?: number;
+    palette?: number[] | null;
+    loop?: number | null;
+    background?: number;
   }
 
   export interface GifFrameOptions {
-    palette?: number[];
+    palette?: number[] | null;
     delay?: number;
     disposal?: number;
-    transparent_index?: number | null;
+    /** Transparent colour index within the frame's active palette. */
+    transparent?: number | null;
   }
 
   export class GifWriter {

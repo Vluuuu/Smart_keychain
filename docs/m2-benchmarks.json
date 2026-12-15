@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-15T07:41:11.201Z",
+  "generatedAt": "2026-12-15T10:04:17.786Z",
   "environment": {
     "browser": "Chrome (Playwright channel=chrome, headless)",
     "worker": "module Web Worker (src/media/media.worker.ts)",
-    "note": "Timings are wall-clock in this environment and vary by machine. emerald-doom-synthetic.gif is an original synthetic stand-in for the owner’s 240×240/48f/3s benchmark profile, not the owner’s media."
+    "note": "Timings are wall-clock in this environment and vary by machine. emerald-doom-synthetic.gif is an original synthetic stand-in for the owner’s 240×240/48f/3s benchmark profile, not the owner’s media. Since M2.1 every GIF row verifies pixel content against an independent reference compositor (tests/helpers/gifReference.ts) and small fixtures are cross-checked against Chrome ImageDecoder."
   },
   "rows": [
     {
@@ -54,7 +54,7 @@
       },
       "attempts": 0,
       "engineMs": 0,
-      "wallMs": 76,
+      "wallMs": 101,
       "verify": {
         "valid": true,
         "frames": 48,
@@ -65,7 +65,35 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 48,
+          "outputFrames": 48,
+          "framesMatch": true,
+          "durationMs": 3000,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "sameBytes": true
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -86,7 +114,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 115591,
+        "size": 36449,
         "mimeType": "image/gif",
         "frames": 48,
         "durationMs": 3000,
@@ -95,7 +123,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -0.0714,
+      "compressionRatio": 0.6621,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -113,8 +141,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 221,
-      "wallMs": 225,
+      "engineMs": 253,
+      "wallMs": 259,
       "verify": {
         "valid": true,
         "frames": 48,
@@ -125,7 +153,34 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 48,
+          "outputFrames": 48,
+          "framesMatch": true,
+          "durationMs": 3000,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -146,7 +201,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 115591,
+        "size": 36449,
         "mimeType": "image/gif",
         "frames": 48,
         "durationMs": 3000,
@@ -155,7 +210,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -0.0714,
+      "compressionRatio": 0.6621,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -173,8 +228,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 313,
-      "wallMs": 316,
+      "engineMs": 431,
+      "wallMs": 441,
       "verify": {
         "valid": true,
         "frames": 48,
@@ -185,7 +240,34 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 48,
+          "outputFrames": 48,
+          "framesMatch": true,
+          "durationMs": 3000,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -206,7 +288,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 84998,
+        "size": 27471,
         "mimeType": "image/gif",
         "frames": 36,
         "durationMs": 3000,
@@ -215,7 +297,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": 0.2121,
+      "compressionRatio": 0.7454,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -233,8 +315,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 74,
-      "wallMs": 78,
+      "engineMs": 125,
+      "wallMs": 129,
       "verify": {
         "valid": true,
         "frames": 36,
@@ -245,7 +327,34 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 48,
+          "outputFrames": 36,
+          "framesMatch": true,
+          "durationMs": 3000,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9
+          ]
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -266,7 +375,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 246605,
+        "size": 254648,
         "mimeType": "image/gif",
         "frames": 24,
         "durationMs": 1440,
@@ -275,7 +384,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": 0.7402,
+      "compressionRatio": 0.7317,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -293,8 +402,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 492,
-      "wallMs": 502,
+      "engineMs": 618,
+      "wallMs": 635,
       "verify": {
         "valid": true,
         "frames": 24,
@@ -305,7 +414,24 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 24,
+          "outputFrames": 24,
+          "framesMatch": true,
+          "durationMs": 1440,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": false,
+          "minExactPct": null,
+          "avgExactPct": null,
+          "worstMeanAbsDiff": null,
+          "nearestSource": []
+        }
       }
     },
     {
@@ -326,7 +452,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 410775,
+        "size": 438293,
         "mimeType": "image/gif",
         "frames": 24,
         "durationMs": 1440,
@@ -335,7 +461,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": 0.5672,
+      "compressionRatio": 0.5382,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -353,8 +479,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 665,
-      "wallMs": 670,
+      "engineMs": 884,
+      "wallMs": 891,
       "verify": {
         "valid": true,
         "frames": 24,
@@ -365,7 +491,24 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 24,
+          "outputFrames": 24,
+          "framesMatch": true,
+          "durationMs": 1440,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": false,
+          "minExactPct": null,
+          "avgExactPct": null,
+          "worstMeanAbsDiff": null,
+          "nearestSource": []
+        }
       }
     },
     {
@@ -386,7 +529,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 456087,
+        "size": 456940,
         "mimeType": "image/gif",
         "frames": 13,
         "durationMs": 1280,
@@ -395,7 +538,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": 0.5161,
+      "compressionRatio": 0.5152,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [
@@ -417,8 +560,8 @@
         "preserveTransparency": true
       },
       "attempts": 6,
-      "engineMs": 236,
-      "wallMs": 244,
+      "engineMs": 501,
+      "wallMs": 512,
       "verify": {
         "valid": true,
         "frames": 13,
@@ -429,7 +572,34 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 16,
+          "outputFrames": 13,
+          "framesMatch": true,
+          "durationMs": 1280,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 0,
+          "avgExactPct": 0,
+          "worstMeanAbsDiff": 24.806,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8
+          ]
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -450,7 +620,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 456087,
+        "size": 456940,
         "mimeType": "image/gif",
         "frames": 13,
         "durationMs": 1280,
@@ -459,7 +629,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": 0.5161,
+      "compressionRatio": 0.5152,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [
@@ -482,8 +652,8 @@
         "preserveTransparency": true
       },
       "attempts": 8,
-      "engineMs": 385,
-      "wallMs": 390,
+      "engineMs": 824,
+      "wallMs": 832,
       "verify": {
         "valid": true,
         "frames": 13,
@@ -494,7 +664,121 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 16,
+          "outputFrames": 13,
+          "framesMatch": true,
+          "durationMs": 1280,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 0,
+          "avgExactPct": 0,
+          "worstMeanAbsDiff": 24.806,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "noisy-manual-unreachable",
+      "file": "noisy-240-over512.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": false,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 942591,
+        "frames": 16,
+        "durationMs": 1280,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 976967,
+        "mimeType": "image/gif",
+        "frames": 16,
+        "durationMs": 1280,
+        "loopCount": 0,
+        "effectiveFps": 12.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.0365,
+      "targetBytes": 524288,
+      "targetMet": false,
+      "tradeoffs": [],
+      "message": "Could not reach 512 KB within the optimisation limits (smallest: 954 KB at 256 colours, original timing). Trim the animation or reduce the frame rate manually.",
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 256,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 12.5,
+        "trimStartMs": 0,
+        "trimEndMs": 1280,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 157,
+      "wallMs": 166,
+      "verify": {
+        "valid": true,
+        "frames": 16,
+        "durationMs": 1280,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 16,
+          "outputFrames": 16,
+          "framesMatch": true,
+          "durationMs": 1280,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -515,7 +799,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 8240,
+        "size": 7742,
         "mimeType": "image/gif",
         "frames": 6,
         "durationMs": 800,
@@ -524,7 +808,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -2.2188,
+      "compressionRatio": -2.0242,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -542,8 +826,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 19,
-      "wallMs": 23,
+      "engineMs": 32,
+      "wallMs": 38,
       "verify": {
         "valid": true,
         "frames": 6,
@@ -554,7 +838,25 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 6,
+          "outputFrames": 6,
+          "framesMatch": true,
+          "durationMs": 800,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": false,
+          "minExactPct": null,
+          "avgExactPct": null,
+          "worstMeanAbsDiff": null,
+          "nearestSource": []
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -575,7 +877,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 4241,
+        "size": 4093,
         "mimeType": "image/gif",
         "frames": 3,
         "durationMs": 400,
@@ -584,7 +886,7 @@
         "trimmed": true
       },
       "passthrough": false,
-      "compressionRatio": -0.6566,
+      "compressionRatio": -0.5988,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -602,8 +904,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 10,
-      "wallMs": 13,
+      "engineMs": 20,
+      "wallMs": 24,
       "verify": {
         "valid": true,
         "frames": 3,
@@ -614,7 +916,25 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 6,
+          "outputFrames": 3,
+          "framesMatch": true,
+          "durationMs": 400,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": false,
+          "minExactPct": null,
+          "avgExactPct": null,
+          "worstMeanAbsDiff": null,
+          "nearestSource": []
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -635,7 +955,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 8240,
+        "size": 7742,
         "mimeType": "image/gif",
         "frames": 6,
         "durationMs": 800,
@@ -644,7 +964,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -2.2188,
+      "compressionRatio": -2.0242,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -662,8 +982,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 18,
-      "wallMs": 21,
+      "engineMs": 40,
+      "wallMs": 44,
       "verify": {
         "valid": true,
         "frames": 6,
@@ -674,7 +994,25 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 6,
+          "outputFrames": 6,
+          "framesMatch": true,
+          "durationMs": 800,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": false,
+          "minExactPct": null,
+          "avgExactPct": null,
+          "worstMeanAbsDiff": null,
+          "nearestSource": []
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -695,7 +1033,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 5523,
+        "size": 5380,
         "mimeType": "image/gif",
         "frames": 4,
         "durationMs": 800,
@@ -704,7 +1042,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -1.1574,
+      "compressionRatio": -1.1016,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -722,8 +1060,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 15,
-      "wallMs": 18,
+      "engineMs": 32,
+      "wallMs": 37,
       "verify": {
         "valid": true,
         "frames": 4,
@@ -734,7 +1072,25 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 6,
+          "outputFrames": 4,
+          "framesMatch": true,
+          "durationMs": 800,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": false,
+          "minExactPct": null,
+          "avgExactPct": null,
+          "worstMeanAbsDiff": null,
+          "nearestSource": []
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -785,7 +1141,7 @@
       },
       "attempts": 0,
       "engineMs": 0,
-      "wallMs": 3,
+      "wallMs": 6,
       "verify": {
         "valid": true,
         "frames": 8,
@@ -796,7 +1152,35 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 8,
+          "outputFrames": 8,
+          "framesMatch": true,
+          "durationMs": 800,
+          "durationMatch": true,
+          "sourceTransparentPixels": 427960,
+          "outputTransparentFrames": 8,
+          "outputTransparentMaxPixels": 53495,
+          "noUnexpectedTransparency": null,
+          "transparentPreserved": true,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "sameBytes": true
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -817,7 +1201,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 8050,
+        "size": 7574,
         "mimeType": "image/gif",
         "frames": 8,
         "durationMs": 800,
@@ -826,7 +1210,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -0.1134,
+      "compressionRatio": -0.0476,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -844,8 +1228,8 @@
         "preserveTransparency": false
       },
       "attempts": 1,
-      "engineMs": 20,
-      "wallMs": 22,
+      "engineMs": 42,
+      "wallMs": 47,
       "verify": {
         "valid": true,
         "frames": 8,
@@ -856,7 +1240,34 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 8,
+          "outputFrames": 8,
+          "framesMatch": true,
+          "durationMs": 800,
+          "durationMatch": true,
+          "sourceTransparentPixels": 427960,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 7.1,
+          "avgExactPct": 7.1,
+          "worstMeanAbsDiff": 81.496,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -907,7 +1318,7 @@
       },
       "attempts": 0,
       "engineMs": 0,
-      "wallMs": 4,
+      "wallMs": 6,
       "verify": {
         "valid": true,
         "frames": 8,
@@ -921,7 +1332,35 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 8,
+          "outputFrames": 8,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 32008,
+          "outputTransparentFrames": 5,
+          "outputTransparentMaxPixels": 11984,
+          "noUnexpectedTransparency": null,
+          "transparentPreserved": true,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "sameBytes": true
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -942,7 +1381,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 22556,
+        "size": 22249,
         "mimeType": "image/gif",
         "frames": 8,
         "durationMs": 960,
@@ -951,7 +1390,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -3.2367,
+      "compressionRatio": -3.179,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -969,8 +1408,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 43,
-      "wallMs": 46,
+      "engineMs": 92,
+      "wallMs": 97,
       "verify": {
         "valid": true,
         "frames": 8,
@@ -981,67 +1420,1246 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 8,
+          "outputFrames": 8,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 32008,
+          "outputTransparentFrames": 5,
+          "outputTransparentMaxPixels": 11984,
+          "noUnexpectedTransparency": null,
+          "transparentPreserved": true,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
-      "id": "noisy-manual-unreachable",
-      "file": "noisy-240-over512.gif",
+      "id": "delta-transparency-reencode-12fps-64-global",
+      "file": "delta-transparency-240.gif",
       "kind": "gif",
-      "preset": "high",
+      "preset": "max-storage",
       "autoTune": false,
       "preserveOriginal": true,
       "source": {
         "width": 240,
         "height": 240,
-        "size": 942591,
-        "frames": 16,
-        "durationMs": 1280,
+        "size": 7265,
+        "frames": 12,
+        "durationMs": 960,
         "loopCount": 0
       },
       "output": {
         "width": 240,
         "height": 240,
-        "size": 968220,
+        "size": 7762,
         "mimeType": "image/gif",
-        "frames": 16,
-        "durationMs": 1280,
+        "frames": 12,
+        "durationMs": 960,
         "loopCount": 0,
         "effectiveFps": 12.5,
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -0.0272,
+      "compressionRatio": -0.0684,
       "targetBytes": 524288,
-      "targetMet": false,
+      "targetMet": true,
       "tradeoffs": [],
-      "message": "Could not reach 512 KB within the optimisation limits (smallest: 946 KB at 256 colours, original timing). Trim the animation or reduce the frame rate manually.",
+      "message": null,
       "effective": {
         "resample": "smooth",
         "background": "#000000",
-        "paletteSize": 256,
-        "paletteMode": "per-frame",
+        "paletteSize": 64,
+        "paletteMode": "global",
         "dither": false,
-        "targetFps": 0,
+        "targetFps": 12,
         "effectiveFps": 12.5,
         "trimStartMs": 0,
-        "trimEndMs": 1280,
+        "trimEndMs": 960,
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 80,
-      "wallMs": 86,
+      "engineMs": 51,
+      "wallMs": 58,
       "verify": {
         "valid": true,
-        "frames": 16,
-        "durationMs": 1280,
+        "frames": 12,
+        "durationMs": 960,
         "loopCount": 0,
         "disposalModes": [
           1
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 12,
+          "outputFrames": 12,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparency-fps-5-64-global",
+      "file": "delta-transparency-240.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": false,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7265,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 5781,
+        "mimeType": "image/gif",
+        "frames": 5,
+        "durationMs": 960,
+        "loopCount": 0,
+        "effectiveFps": 5.208333333333333,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": 0.2043,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 64,
+        "paletteMode": "global",
+        "dither": false,
+        "targetFps": 5,
+        "effectiveFps": 5.208333333333333,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 24,
+      "wallMs": 29,
+      "verify": {
+        "valid": true,
+        "frames": 5,
+        "durationMs": 960,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 12,
+          "outputFrames": 5,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            2,
+            4,
+            7,
+            9
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparency-fps-10-64-global",
+      "file": "delta-transparency-240.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": false,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7265,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 7135,
+        "mimeType": "image/gif",
+        "frames": 10,
+        "durationMs": 960,
+        "loopCount": 0,
+        "effectiveFps": 10.416666666666666,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": 0.0179,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 64,
+        "paletteMode": "global",
+        "dither": false,
+        "targetFps": 10,
+        "effectiveFps": 10.416666666666666,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 33,
+      "wallMs": 37,
+      "verify": {
+        "valid": true,
+        "frames": 10,
+        "durationMs": 960,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 12,
+          "outputFrames": 10,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparency-fps-15-64-global",
+      "file": "delta-transparency-240.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": false,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7265,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 7762,
+        "mimeType": "image/gif",
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "effectiveFps": 12.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.0684,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 64,
+        "paletteMode": "global",
+        "dither": false,
+        "targetFps": 15,
+        "effectiveFps": 12.5,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 36,
+      "wallMs": 41,
+      "verify": {
+        "valid": true,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 12,
+          "outputFrames": 12,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparency-fps-20-64-global",
+      "file": "delta-transparency-240.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": false,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7265,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 7762,
+        "mimeType": "image/gif",
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "effectiveFps": 12.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.0684,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 64,
+        "paletteMode": "global",
+        "dither": false,
+        "targetFps": 20,
+        "effectiveFps": 12.5,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 38,
+      "wallMs": 42,
+      "verify": {
+        "valid": true,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 12,
+          "outputFrames": 12,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparency-12fps-64-perframe",
+      "file": "delta-transparency-240.gif",
+      "kind": "gif",
+      "preset": "max-storage",
+      "autoTune": false,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7265,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 8290,
+        "mimeType": "image/gif",
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "effectiveFps": 12.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.1411,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 64,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 12,
+        "effectiveFps": 12.5,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 58,
+      "wallMs": 65,
+      "verify": {
+        "valid": true,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 12,
+          "outputFrames": 12,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparency-preset-high",
+      "file": "delta-transparency-240.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7265,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 8290,
+        "mimeType": "image/gif",
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "effectiveFps": 12.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.1411,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 256,
+        "paletteMode": "per-frame",
+        "dither": true,
+        "targetFps": 0,
+        "effectiveFps": 12.5,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 85,
+      "wallMs": 90,
+      "verify": {
+        "valid": true,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 12,
+          "outputFrames": 12,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparency-preset-balanced",
+      "file": "delta-transparency-240.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7265,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 8290,
+        "mimeType": "image/gif",
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "effectiveFps": 12.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.1411,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 12.5,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 51,
+      "wallMs": 56,
+      "verify": {
+        "valid": true,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 12,
+          "outputFrames": 12,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparency-preset-maxstorage",
+      "file": "delta-transparency-240.gif",
+      "kind": "gif",
+      "preset": "max-storage",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7265,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 7762,
+        "mimeType": "image/gif",
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "effectiveFps": 12.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.0684,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 64,
+        "paletteMode": "global",
+        "dither": false,
+        "targetFps": 12,
+        "effectiveFps": 12.5,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 30,
+      "wallMs": 33,
+      "verify": {
+        "valid": true,
+        "frames": 12,
+        "durationMs": 960,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 12,
+          "outputFrames": 12,
+          "framesMatch": true,
+          "durationMs": 960,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-disposal-mixed-reencode",
+      "file": "delta-disposal-mixed.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7464,
+        "frames": 11,
+        "durationMs": 1100,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 29291,
+        "mimeType": "image/gif",
+        "frames": 11,
+        "durationMs": 1100,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -2.9243,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 256,
+        "paletteMode": "per-frame",
+        "dither": true,
+        "targetFps": 0,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 1100,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 80,
+      "wallMs": 85,
+      "verify": {
+        "valid": true,
+        "frames": 11,
+        "durationMs": 1100,
+        "loopCount": 0,
+        "disposalModes": [
+          2
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 11,
+          "outputFrames": 11,
+          "framesMatch": true,
+          "durationMs": 1100,
+          "durationMatch": true,
+          "sourceTransparentPixels": 24849,
+          "outputTransparentFrames": 3,
+          "outputTransparentMaxPixels": 10499,
+          "noUnexpectedTransparency": null,
+          "transparentPreserved": true,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-local-palettes-reencode",
+      "file": "delta-local-palettes.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 5753,
+        "frames": 8,
+        "durationMs": 640,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 6794,
+        "mimeType": "image/gif",
+        "frames": 8,
+        "durationMs": 640,
+        "loopCount": 0,
+        "effectiveFps": 12.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.1809,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 12.5,
+        "trimStartMs": 0,
+        "trimEndMs": 640,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 30,
+      "wallMs": 34,
+      "verify": {
+        "valid": true,
+        "frames": 8,
+        "durationMs": 640,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 8,
+          "outputFrames": 8,
+          "framesMatch": true,
+          "durationMs": 640,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparent-base-keep",
+      "file": "delta-transparent-base.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 3176,
+        "frames": 6,
+        "durationMs": 600,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 3176,
+        "mimeType": "image/gif",
+        "frames": 6,
+        "durationMs": 600,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": true,
+      "compressionRatio": 0,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [
+        "Already within the 240 × 240 / 512 KB device profile — original bytes preserved."
+      ],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 600,
+        "preserveTransparency": true
+      },
+      "attempts": 0,
+      "engineMs": 0,
+      "wallMs": 5,
+      "verify": {
+        "valid": true,
+        "frames": 6,
+        "durationMs": 600,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 6,
+          "outputFrames": 6,
+          "framesMatch": true,
+          "durationMs": 600,
+          "durationMatch": true,
+          "sourceTransparentPixels": 284994,
+          "outputTransparentFrames": 6,
+          "outputTransparentMaxPixels": 48237,
+          "noUnexpectedTransparency": null,
+          "transparentPreserved": true,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "sameBytes": true
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparent-base-reencode",
+      "file": "delta-transparent-base.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 3176,
+        "frames": 6,
+        "durationMs": 600,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 12434,
+        "mimeType": "image/gif",
+        "frames": 6,
+        "durationMs": 600,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -2.915,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 600,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 21,
+      "wallMs": 26,
+      "verify": {
+        "valid": true,
+        "frames": 6,
+        "durationMs": 600,
+        "loopCount": 0,
+        "disposalModes": [
+          2
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 6,
+          "outputFrames": 6,
+          "framesMatch": true,
+          "durationMs": 600,
+          "durationMatch": true,
+          "sourceTransparentPixels": 284994,
+          "outputTransparentFrames": 6,
+          "outputTransparentMaxPixels": 48237,
+          "noUnexpectedTransparency": null,
+          "transparentPreserved": true,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "referenceMatchesChrome": true
+      }
+    },
+    {
+      "id": "delta-transparent-base-flatten",
+      "file": "delta-transparent-base.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 3176,
+        "frames": 6,
+        "durationMs": 600,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 3708,
+        "mimeType": "image/gif",
+        "frames": 6,
+        "durationMs": 600,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.1675,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#102030",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 600,
+        "preserveTransparency": false
+      },
+      "attempts": 1,
+      "engineMs": 24,
+      "wallMs": 29,
+      "verify": {
+        "valid": true,
+        "frames": 6,
+        "durationMs": 600,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 6,
+          "outputFrames": 6,
+          "framesMatch": true,
+          "durationMs": 600,
+          "durationMatch": true,
+          "sourceTransparentPixels": 284994,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 16.3,
+          "avgExactPct": 17.5,
+          "worstMeanAbsDiff": 73.486,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -1062,7 +2680,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 260767,
+        "size": 100338,
         "mimeType": "image/gif",
         "frames": 200,
         "durationMs": 4000,
@@ -1071,7 +2689,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -0.1213,
+      "compressionRatio": 0.5685,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -1089,8 +2707,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 514,
-      "wallMs": 518,
+      "engineMs": 816,
+      "wallMs": 822,
       "verify": {
         "valid": true,
         "frames": 200,
@@ -1101,7 +2719,33 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 200,
+          "outputFrames": 200,
+          "framesMatch": true,
+          "durationMs": 4000,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 99.7,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0.395,
+          "nearestSource": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
       }
     },
     {
@@ -1122,7 +2766,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 52162,
+        "size": 22944,
         "mimeType": "image/gif",
         "frames": 40,
         "durationMs": 4000,
@@ -1131,7 +2775,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": 0.7757,
+      "compressionRatio": 0.9013,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -1149,8 +2793,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 226,
-      "wallMs": 229,
+      "engineMs": 305,
+      "wallMs": 310,
       "verify": {
         "valid": true,
         "frames": 40,
@@ -1161,7 +2805,33 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 200,
+          "outputFrames": 40,
+          "framesMatch": true,
+          "durationMs": 4000,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 100,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0,
+          "nearestSource": [
+            0,
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35
+          ]
+        }
       }
     },
     {
@@ -1182,7 +2852,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 61429,
+        "size": 25973,
         "mimeType": "image/gif",
         "frames": 48,
         "durationMs": 4000,
@@ -1191,7 +2861,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": 0.7359,
+      "compressionRatio": 0.8883,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -1209,8 +2879,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 186,
-      "wallMs": 189,
+      "engineMs": 285,
+      "wallMs": 291,
       "verify": {
         "valid": true,
         "frames": 48,
@@ -1221,7 +2891,33 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 200,
+          "outputFrames": 48,
+          "framesMatch": true,
+          "durationMs": 4000,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": true,
+          "minExactPct": 99.7,
+          "avgExactPct": 100,
+          "worstMeanAbsDiff": 0.395,
+          "nearestSource": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            21,
+            25,
+            29
+          ]
+        }
       }
     },
     {
@@ -1242,7 +2938,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 16434,
+        "size": 16792,
         "mimeType": "image/gif",
         "frames": 4,
         "durationMs": 400,
@@ -1251,7 +2947,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -2.9976,
+      "compressionRatio": -3.0847,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -1269,8 +2965,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 11,
-      "wallMs": 14,
+      "engineMs": 12,
+      "wallMs": 16,
       "verify": {
         "valid": true,
         "frames": 4,
@@ -1281,7 +2977,25 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 4,
+          "outputFrames": 4,
+          "framesMatch": true,
+          "durationMs": 400,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": false,
+          "minExactPct": null,
+          "avgExactPct": null,
+          "worstMeanAbsDiff": null,
+          "nearestSource": []
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -1302,7 +3016,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 21494,
+        "size": 22970,
         "mimeType": "image/gif",
         "frames": 4,
         "durationMs": 400,
@@ -1311,7 +3025,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -4.2284,
+      "compressionRatio": -4.5874,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -1329,8 +3043,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 14,
-      "wallMs": 17,
+      "engineMs": 17,
+      "wallMs": 21,
       "verify": {
         "valid": true,
         "frames": 4,
@@ -1341,7 +3055,25 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 4,
+          "outputFrames": 4,
+          "framesMatch": true,
+          "durationMs": 400,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": false,
+          "minExactPct": null,
+          "avgExactPct": null,
+          "worstMeanAbsDiff": null,
+          "nearestSource": []
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -1362,7 +3094,7 @@
       "output": {
         "width": 240,
         "height": 240,
-        "size": 3366,
+        "size": 3604,
         "mimeType": "image/gif",
         "frames": 3,
         "durationMs": 300,
@@ -1371,7 +3103,7 @@
         "trimmed": false
       },
       "passthrough": false,
-      "compressionRatio": -2.8779,
+      "compressionRatio": -3.1521,
       "targetBytes": 524288,
       "targetMet": true,
       "tradeoffs": [],
@@ -1389,8 +3121,8 @@
         "preserveTransparency": true
       },
       "attempts": 1,
-      "engineMs": 10,
-      "wallMs": 12,
+      "engineMs": 11,
+      "wallMs": 15,
       "verify": {
         "valid": true,
         "frames": 3,
@@ -1401,7 +3133,25 @@
         ],
         "framesMatch": true,
         "durationMatch": true,
-        "loopMatch": true
+        "loopMatch": true,
+        "pixels": {
+          "referenceFrames": 3,
+          "outputFrames": 3,
+          "framesMatch": true,
+          "durationMs": 300,
+          "durationMatch": true,
+          "sourceTransparentPixels": 0,
+          "outputTransparentFrames": 0,
+          "outputTransparentMaxPixels": 0,
+          "noUnexpectedTransparency": true,
+          "transparentPreserved": null,
+          "comparable": false,
+          "minExactPct": null,
+          "avgExactPct": null,
+          "worstMeanAbsDiff": null,
+          "nearestSource": []
+        },
+        "referenceMatchesChrome": true
       }
     },
     {
@@ -1416,7 +3166,7 @@
         "code": "corrupt",
         "message": "GIF could not be decoded: Unknown gif block: 0xb8"
       },
-      "wallMs": 3
+      "wallMs": 4
     },
     {
       "id": "corrupt-gif",
@@ -1438,7 +3188,7 @@
         "code": "corrupt",
         "message": "GIF could not be decoded: Unknown gif block: 0xb8"
       },
-      "wallMs": 5
+      "wallMs": 6
     },
     {
       "id": "truncated-gif:probe",
@@ -1452,7 +3202,7 @@
         "code": "corrupt",
         "message": "GIF could not be decoded: Invalid block size"
       },
-      "wallMs": 3
+      "wallMs": 4
     },
     {
       "id": "truncated-gif",
@@ -1474,7 +3224,7 @@
         "code": "corrupt",
         "message": "GIF could not be decoded: Invalid block size"
       },
-      "wallMs": 3
+      "wallMs": 4
     },
     {
       "id": "oversized-memory-gif",
@@ -1496,7 +3246,7 @@
         "code": "memory",
         "message": "Decoding this GIF needs about 321 MB of working memory (limit 320 MB). Trim the clip or use a smaller source."
       },
-      "wallMs": 4
+      "wallMs": 5
     },
     {
       "id": "too-many-frames-gif:probe",
@@ -1510,7 +3260,7 @@
         "code": "too_large",
         "message": "GIF has 1201 frames. The browser processing limit is 1200 frames."
       },
-      "wallMs": 3
+      "wallMs": 5
     },
     {
       "id": "too-many-frames-gif",
@@ -1532,7 +3282,7 @@
         "code": "too_large",
         "message": "GIF has 1201 frames. The browser processing limit is 1200 frames."
       },
-      "wallMs": 3
+      "wallMs": 6
     },
     {
       "id": "photo-large-jpg-balanced",
@@ -1566,7 +3316,7 @@
       },
       "attempts": 1,
       "engineMs": 19,
-      "wallMs": 42,
+      "wallMs": 44,
       "verify": {
         "valid": true
       }
@@ -1602,8 +3352,8 @@
         "quality": 0.92
       },
       "attempts": 1,
-      "engineMs": 19,
-      "wallMs": 40,
+      "engineMs": 18,
+      "wallMs": 36,
       "verify": {
         "valid": true
       }
@@ -1639,8 +3389,8 @@
         "quality": 0.68
       },
       "attempts": 1,
-      "engineMs": 18,
-      "wallMs": 39,
+      "engineMs": 19,
+      "wallMs": 41,
       "verify": {
         "valid": true
       }
@@ -1676,8 +3426,8 @@
         "quality": 0.95
       },
       "attempts": 1,
-      "engineMs": 16,
-      "wallMs": 36,
+      "engineMs": 17,
+      "wallMs": 37,
       "verify": {
         "valid": true
       }
@@ -1713,8 +3463,8 @@
         "keepTransparency": true
       },
       "attempts": 1,
-      "engineMs": 21,
-      "wallMs": 53,
+      "engineMs": 25,
+      "wallMs": 65,
       "verify": {
         "valid": true
       }
@@ -1750,8 +3500,8 @@
         "quality": 0.84
       },
       "attempts": 1,
-      "engineMs": 19,
-      "wallMs": 43,
+      "engineMs": 26,
+      "wallMs": 58,
       "verify": {
         "valid": true
       }
@@ -1788,7 +3538,7 @@
       },
       "attempts": 1,
       "engineMs": 5,
-      "wallMs": 10,
+      "wallMs": 11,
       "verify": {
         "valid": true
       }
@@ -1825,7 +3575,7 @@
       },
       "attempts": 1,
       "engineMs": 5,
-      "wallMs": 9,
+      "wallMs": 10,
       "verify": {
         "valid": true
       }
@@ -1861,8 +3611,8 @@
         "quality": 0.84
       },
       "attempts": 1,
-      "engineMs": 4,
-      "wallMs": 8,
+      "engineMs": 6,
+      "wallMs": 11,
       "verify": {
         "valid": true
       }
@@ -1898,8 +3648,8 @@
         "quality": 0.84
       },
       "attempts": 1,
-      "engineMs": 4,
-      "wallMs": 10,
+      "engineMs": 5,
+      "wallMs": 13,
       "verify": {
         "valid": true
       }
@@ -1935,8 +3685,8 @@
         "quality": 0.84
       },
       "attempts": 1,
-      "engineMs": 4,
-      "wallMs": 10,
+      "engineMs": 5,
+      "wallMs": 11,
       "verify": {
         "valid": true
       }
@@ -1973,7 +3723,7 @@
       },
       "attempts": 1,
       "engineMs": 2,
-      "wallMs": 5,
+      "wallMs": 6,
       "verify": {
         "valid": true
       }
@@ -2009,8 +3759,8 @@
         "keepTransparency": true
       },
       "attempts": 1,
-      "engineMs": 3,
-      "wallMs": 6,
+      "engineMs": 5,
+      "wallMs": 8,
       "verify": {
         "valid": true
       }
@@ -2049,7 +3799,7 @@
       },
       "attempts": 0,
       "engineMs": 0,
-      "wallMs": 4,
+      "wallMs": 5,
       "verify": {
         "valid": true
       }
@@ -2085,8 +3835,8 @@
         "keepTransparency": true
       },
       "attempts": 1,
-      "engineMs": 7,
-      "wallMs": 15,
+      "engineMs": 10,
+      "wallMs": 21,
       "verify": {
         "valid": true
       }
@@ -2103,7 +3853,7 @@
         "code": "corrupt",
         "message": "The source image could not be decoded."
       },
-      "wallMs": 3
+      "wallMs": 5
     },
     {
       "id": "photo-corrupt",
@@ -2122,7 +3872,7 @@
         "code": "corrupt",
         "message": "The image could not be decoded. The file may be corrupted or use an unsupported variant."
       },
-      "wallMs": 4
+      "wallMs": 6
     }
   ]
 }

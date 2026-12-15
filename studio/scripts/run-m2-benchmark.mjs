@@ -4,6 +4,17 @@
  * against every fixture and writes docs/m2-benchmarks.json plus a markdown
  * table on stdout.
  *
+ * Since M2.1 every GIF row also verifies rendered pixel content:
+ *  - the source and output GIFs are decoded with an independent reference
+ *    compositor (tests/helpers/gifReference.ts);
+ *  - small fixtures are additionally cross-checked against Chrome's own
+ *    ImageDecoder, pixel hash by pixel hash;
+ *  - opaque sources must produce output frames with zero transparent pixels,
+ *    preserved-transparency sources must keep their transparency;
+ *  - output frames are compared against the closest source frame (exact pixel
+ *    percentage and mean absolute difference), and frame count / duration must
+ *    match the engine's reported metadata.
+ *
  * Usage (from studio/): npm run benchmark
  */
 import { createServer } from 'vite';
@@ -40,6 +51,7 @@ try {
     const jobs = await import('/src/media/jobs.ts');
     const client = await import('/src/media/client.ts');
     const codec = await import('/src/media/gifCodec.ts');
+    const reference = await import('/tests/helpers/gifReference.ts');
 
     const transform = (patch = {}) => ({
       rotation: 0,
@@ -61,6 +73,7 @@ try {
       { id: 'large-1080-gif-high', file: 'large-1080.gif', kind: 'gif', preset: 'high', autoTune: true, preserveOriginal: true },
       { id: 'noisy-240-over512-balanced', file: 'noisy-240-over512.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: true },
       { id: 'noisy-240-over512-high', file: 'noisy-240-over512.gif', kind: 'gif', preset: 'high', autoTune: true, preserveOriginal: true },
+      { id: 'noisy-manual-unreachable', file: 'noisy-240-over512.gif', kind: 'gif', preset: 'high', autoTune: false, preserveOriginal: true, gif: { paletteSize: 256, paletteMode: 'per-frame', dither: false } },
       { id: 'variable-delays-balanced', file: 'variable-delays.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: true },
       { id: 'variable-delays-trim-200-600', file: 'variable-delays.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: true, gif: { trimStartMs: 200, trimEndMs: 600 } },
       { id: 'variable-delays-fps-10', file: 'variable-delays.gif', kind: 'gif', preset: 'balanced', autoTune: false, preserveOriginal: true, gif: { targetFps: 10 } },
@@ -69,7 +82,21 @@ try {
       { id: 'transparent-flatten', file: 'transparent-240.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: true, gif: { preserveTransparency: false, background: '#102030' } },
       { id: 'partial-disposal-finite', file: 'partial-disposal-finite.gif', kind: 'gif', preset: 'high', autoTune: true, preserveOriginal: true },
       { id: 'partial-disposal-finite-reencode', file: 'partial-disposal-finite.gif', kind: 'gif', preset: 'high', autoTune: true, preserveOriginal: false },
-      { id: 'noisy-manual-unreachable', file: 'noisy-240-over512.gif', kind: 'gif', preset: 'high', autoTune: false, preserveOriginal: true, gif: { paletteSize: 256, paletteMode: 'per-frame', dither: false } },
+      // M2.1 delta-transparency regression fixtures
+      { id: 'delta-transparency-reencode-12fps-64-global', file: 'delta-transparency-240.gif', kind: 'gif', preset: 'max-storage', autoTune: false, preserveOriginal: true },
+      { id: 'delta-transparency-fps-5-64-global', file: 'delta-transparency-240.gif', kind: 'gif', preset: 'high', autoTune: false, preserveOriginal: false, gif: { paletteSize: 64, paletteMode: 'global', dither: false, targetFps: 5 } },
+      { id: 'delta-transparency-fps-10-64-global', file: 'delta-transparency-240.gif', kind: 'gif', preset: 'high', autoTune: false, preserveOriginal: false, gif: { paletteSize: 64, paletteMode: 'global', dither: false, targetFps: 10 } },
+      { id: 'delta-transparency-fps-15-64-global', file: 'delta-transparency-240.gif', kind: 'gif', preset: 'high', autoTune: false, preserveOriginal: false, gif: { paletteSize: 64, paletteMode: 'global', dither: false, targetFps: 15 } },
+      { id: 'delta-transparency-fps-20-64-global', file: 'delta-transparency-240.gif', kind: 'gif', preset: 'high', autoTune: false, preserveOriginal: false, gif: { paletteSize: 64, paletteMode: 'global', dither: false, targetFps: 20 } },
+      { id: 'delta-transparency-12fps-64-perframe', file: 'delta-transparency-240.gif', kind: 'gif', preset: 'max-storage', autoTune: false, preserveOriginal: true, gif: { paletteSize: 64, paletteMode: 'per-frame', dither: false, targetFps: 12 } },
+      { id: 'delta-transparency-preset-high', file: 'delta-transparency-240.gif', kind: 'gif', preset: 'high', autoTune: true, preserveOriginal: false },
+      { id: 'delta-transparency-preset-balanced', file: 'delta-transparency-240.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: false },
+      { id: 'delta-transparency-preset-maxstorage', file: 'delta-transparency-240.gif', kind: 'gif', preset: 'max-storage', autoTune: true, preserveOriginal: false },
+      { id: 'delta-disposal-mixed-reencode', file: 'delta-disposal-mixed.gif', kind: 'gif', preset: 'high', autoTune: true, preserveOriginal: false },
+      { id: 'delta-local-palettes-reencode', file: 'delta-local-palettes.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: false },
+      { id: 'delta-transparent-base-keep', file: 'delta-transparent-base.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: true },
+      { id: 'delta-transparent-base-reencode', file: 'delta-transparent-base.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: false },
+      { id: 'delta-transparent-base-flatten', file: 'delta-transparent-base.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: true, gif: { preserveTransparency: false, background: '#102030' } },
       { id: 'high-frame-count-reencode', file: 'high-frame-count.gif', kind: 'gif', preset: 'balanced', autoTune: true, preserveOriginal: false },
       { id: 'high-frame-count-fps-10', file: 'high-frame-count.gif', kind: 'gif', preset: 'balanced', autoTune: false, preserveOriginal: false, gif: { targetFps: 10 } },
       { id: 'high-frame-count-maxstorage', file: 'high-frame-count.gif', kind: 'gif', preset: 'max-storage', autoTune: true, preserveOriginal: false },
@@ -97,6 +124,41 @@ try {
       { id: 'photo-too-wide', file: 'photo-too-wide.png', kind: 'png', preset: 'balanced', autoTune: true, preserveOriginal: true, expectError: true },
       { id: 'photo-corrupt', file: 'photo-corrupt.jpg', kind: 'jpeg', preset: 'balanced', autoTune: true, preserveOriginal: true, expectError: true },
     ];
+
+    const sourceRefCache = new Map();
+    const chromeCheckCache = new Map();
+
+    async function chromeDecodeCheck(bytes) {
+      if (typeof ImageDecoder === 'undefined') return { available: false };
+      const decoder = new ImageDecoder({ data: bytes.slice().buffer, type: 'image/gif' });
+      await decoder.tracks.ready;
+      await decoder.completed;
+      const track = decoder.tracks.selectedTrack;
+      const frames = [];
+      for (let i = 0; i < track.frameCount; i += 1) {
+        const { image } = await decoder.decode({ frameIndex: i });
+        const canvas = new OffscreenCanvas(image.displayWidth, image.displayHeight);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0);
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let h = 0x811c9dc5;
+        for (let k = 0; k < data.length; k += 1) {
+          h ^= data[k];
+          h = Math.imul(h, 0x01000193) >>> 0;
+        }
+        let transparent = 0;
+        for (let k = 3; k < data.length; k += 4) if (data[k] < 128) transparent += 1;
+        frames.push({ hash: h.toString(16).padStart(8, '0'), transparent, width: canvas.width, height: canvas.height });
+        image.close();
+      }
+      return { available: true, frames };
+    }
+
+    function sameBytes(a, b) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;
+      return true;
+    }
 
     const results = [];
     for (const testCase of cases) {
@@ -155,8 +217,8 @@ try {
           kind: testCase.kind,
           name: testCase.id,
           size: 512 * 1024 + 1,
-          width: testCase.kind === 'gif' ? 240 : 240,
-          height: testCase.kind === 'gif' ? 240 : 240,
+          width: 240,
+          height: 240,
           ...(testCase.kind === 'gif'
             ? { gif: { frameCount: 1, durationMs: 100, loopCount: 0 } }
             : {}),
@@ -250,6 +312,75 @@ try {
             durationMatch: check.durationMs === result.gif.durationMs,
             loopMatch: check.loopCount === result.gif.loopCount,
           };
+
+          // Pixel verification with the independent reference compositor.
+          const srcRef = reference.referenceComposite(bytes);
+          const outRef = reference.referenceComposite(result.bytes);
+          const srcTransparent = reference.totalTransparentPixels(srcRef.frames);
+          const outTransparentPerFrame = outRef.frames.map((frame) => reference.countTransparentPixels(frame.data));
+          const outTransparentFrames = outTransparentPerFrame.filter((count) => count > 0).length;
+          const outDurationMs = outRef.frames.reduce((sum, frame) => sum + frame.delayMs, 0);
+          // Direct frame comparison only makes sense when the output keeps the
+          // source resolution; resized outputs are validated for metadata and
+          // transparency, not by diffing different rasters.
+          const comparable =
+            result.width === srcRef.width &&
+            result.height === srcRef.height &&
+            outRef.frames.every((frame) => frame.data.length === srcRef.width * srcRef.height * 4);
+          const comparisons = comparable
+            ? reference.compareOutputToSource(outRef.frames, srcRef.frames, srcRef.width, srcRef.height)
+            : [];
+          const minExact = comparable ? Math.min(...comparisons.map((entry) => entry.exactFraction)) : null;
+          const avgExact = comparable
+            ? comparisons.reduce((sum, entry) => sum + entry.exactFraction, 0) / comparisons.length
+            : null;
+          const worstMeanAbs = comparable ? Math.max(...comparisons.map((entry) => entry.meanAbsDiff)) : null;
+          const expectedOpaque = srcTransparent === 0 || result.effective.preserveTransparency === false;
+          const noUnexpectedTransparency = expectedOpaque ? outTransparentFrames === 0 : null;
+          const transparentPreserved = expectedOpaque ? null : outTransparentFrames > 0;
+          row.verify.pixels = {
+            referenceFrames: srcRef.frames.length,
+            outputFrames: outRef.frames.length,
+            framesMatch: outRef.frames.length === result.gif.frameCount,
+            durationMs: outDurationMs,
+            durationMatch: outDurationMs === result.gif.durationMs,
+            sourceTransparentPixels: srcTransparent,
+            outputTransparentFrames: outTransparentFrames,
+            outputTransparentMaxPixels: Math.max(...outTransparentPerFrame),
+            noUnexpectedTransparency,
+            transparentPreserved,
+            comparable,
+            minExactPct: minExact === null ? null : Number((minExact * 100).toFixed(1)),
+            avgExactPct: avgExact === null ? null : Number((avgExact * 100).toFixed(1)),
+            worstMeanAbsDiff: worstMeanAbs === null ? null : Number(worstMeanAbs.toFixed(3)),
+            nearestSource: comparisons.slice(0, 8).map((entry) => entry.nearestSource),
+          };
+          if (result.passthrough) {
+            row.verify.pixels.sameBytes = sameBytes(result.bytes, bytes);
+          }
+
+          // Cross-check the reference compositor against Chrome's ImageDecoder
+          // for small fixtures (bounded so the benchmark stays fast).
+          if (srcRef.frames.length <= 60 && srcRef.width * srcRef.height <= 240 * 240) {
+            let chromeCheck = chromeCheckCache.get(testCase.file);
+            if (!chromeCheck) {
+              const chromeFrames = await chromeDecodeCheck(bytes);
+              if (!chromeFrames.available) {
+                chromeCheck = { available: false };
+              } else {
+                const refHashes = srcRef.frames.map((frame) => reference.hashRgba(frame.data));
+                const refTransparent = srcRef.frames.map((frame) => reference.countTransparentPixels(frame.data));
+                const match =
+                  chromeFrames.frames.length === refHashes.length &&
+                  chromeFrames.frames.every(
+                    (frame, index) => frame.hash === refHashes[index] && frame.transparent === refTransparent[index],
+                  );
+                chromeCheck = { available: true, match, chromeFrames: chromeFrames.frames.length };
+              }
+              chromeCheckCache.set(testCase.file, chromeCheck);
+            }
+            row.verify.referenceMatchesChrome = chromeCheck.available ? chromeCheck.match : null;
+          }
         } else {
           const magic = Array.from(result.bytes.slice(0, 4));
           row.verify = {
@@ -302,14 +433,14 @@ const report = {
   environment: {
     browser: 'Chrome (Playwright channel=chrome, headless)',
     worker: 'module Web Worker (src/media/media.worker.ts)',
-    note: 'Timings are wall-clock in this environment and vary by machine. emerald-doom-synthetic.gif is an original synthetic stand-in for the owner\u2019s 240×240/48f/3s benchmark profile, not the owner\u2019s media.',
+    note: 'Timings are wall-clock in this environment and vary by machine. emerald-doom-synthetic.gif is an original synthetic stand-in for the owner\u2019s 240×240/48f/3s benchmark profile, not the owner\u2019s media. Since M2.1 every GIF row verifies pixel content against an independent reference compositor (tests/helpers/gifReference.ts) and small fixtures are cross-checked against Chrome ImageDecoder.',
   },
   rows,
 };
 const outPath = join(docsDir, 'm2-benchmarks.json');
 writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`);
 
-const header = ['Case', 'Source', 'Output', 'Frames', 'Duration', 'Time', 'Ratio', 'Target', 'Notes'];
+const header = ['Case', 'Source', 'Output', 'Frames', 'Duration', 'Time', 'Ratio', 'Target', 'Pixels', 'Notes'];
 const lines = [
   `| ${header.join(' | ')} |`,
   `| ${header.map(() => '---').join(' | ')} |`,
@@ -317,7 +448,7 @@ const lines = [
 for (const row of rows) {
   if (row.error) {
     lines.push(
-      `| ${row.id} | ${row.file} | — | — | — | ${row.wallMs} ms | — | error:${row.error.code} | ${String(row.error.message).replace(/\|/g, '/').slice(0, 90)} |`,
+      `| ${row.id} | ${row.file} | — | — | — | ${row.wallMs} ms | — | error:${row.error.code} | — | ${String(row.error.message).replace(/\|/g, '/').slice(0, 90)} |`,
     );
     continue;
   }
@@ -327,6 +458,20 @@ for (const row of rows) {
   const duration = row.output.durationMs ? `${(row.output.durationMs / 1000).toFixed(2)} s` : '—';
   const ratio = row.passthrough ? 'preserved' : `${row.compressionRatio >= 0 ? '−' : '+'}${Math.abs(Math.round(row.compressionRatio * 100))}%`;
   const target = row.targetMet ? 'met' : 'MISSED';
+  const px = row.verify?.pixels;
+  const pixelCell = px
+    ? [
+        px.comparable ? `${px.minExactPct}% exact · Δ${px.worstMeanAbsDiff}` : 'resized (not diffed)',
+        px.noUnexpectedTransparency === true ? 'opaque' : px.noUnexpectedTransparency === false ? 'UNEXPECTED TRANSPARENCY' : '',
+        px.transparentPreserved === false ? 'TRANSPARENCY LOST' : '',
+        px.durationMatch && px.framesMatch ? '' : 'META MISMATCH',
+        row.verify.referenceMatchesChrome === false ? 'REF≠CHROME' : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : row.verify?.valid
+      ? 'magic ok'
+      : '—';
   const notes = [
     row.passthrough ? 'pass-through' : '',
     row.output.frames && row.output.effectiveFps ? `${row.output.effectiveFps.toFixed(1)} fps` : '',
@@ -334,10 +479,10 @@ for (const row of rows) {
   ]
     .filter(Boolean)
     .join(' · ')
-    .slice(0, 160);
+    .slice(0, 140);
   const time = row.error ? `${row.wallMs} ms` : `${row.engineMs} ms`;
   lines.push(
-    `| ${row.id} | ${src} | ${out} | ${frames} | ${duration} | ${time} | ${ratio} | ${target} | ${notes} |`,
+    `| ${row.id} | ${src} | ${out} | ${frames} | ${duration} | ${time} | ${ratio} | ${target} | ${pixelCell} | ${notes} |`,
   );
 }
 console.log(lines.join('\n'));

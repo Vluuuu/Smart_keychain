@@ -4,6 +4,14 @@
 **Scope delivered:** M2 (browser-side Media Engine) only — M0/M1 remain intact.
 **Status:** Implemented, validated, awaiting owner visual acceptance before M3.
 
+> **M2.1 update (2026-12-15):** M2 owner acceptance uncovered a GIF delta-frame
+> compositing bug (transparent holes on partial frames) and re-encode size
+> inflation. The fix, delta-frame encoder, regenerated benchmarks, updated E2E
+> expectations and local before/after screenshots are documented in
+> [`docs/m2.1-report.md`](m2.1-report.md). The M2 benchmark table below is the
+> original M2 snapshot; use `docs/m2-benchmarks.json` / the M2.1 report for
+> current numbers.
+
 > Physical hardware has not arrived. M2 is entirely browser-side: every photo and
 > GIF is decoded, transformed and re-encoded locally in VLUU Studio (Web Worker),
 > then saved to the **simulated device**. Nothing here is a measurement of the

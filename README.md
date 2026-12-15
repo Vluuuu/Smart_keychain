@@ -68,6 +68,7 @@ python tools/generate_m2_photos.py      # M2 JPG/PNG fixtures (Pillow, seeded)
 │   ├── api-contract.md          # Firmware ↔ Studio REST contract (v1, draft for M3)
 │   ├── m1-report.md             # M0/M1 implementation report
 │   ├── m2-report.md             # M2 media engine report, benchmarks, bundle footprint
+│   ├── m2.1-report.md           # M2.1 GIF compositing fix, delta encoder, owner-GIF verification
 │   └── m2-benchmarks.json       # Machine-readable benchmark results (generated)
 ├── firmware/                    # M0 scaffold only — intentionally not buildable until M3
 │   ├── platformio.ini           # Pinned dependency versions, placeholder board
@@ -95,7 +96,7 @@ python tools/generate_m2_photos.py      # M2 JPG/PNG fixtures (Pillow, seeded)
 - Device preview modelled on the enclosure: square 240 × 240 screen, lanyard tab, side keys, interchangeable cat-ear head, pixel-sharp preview for pixel-art media.
 - **Upload pipeline (M2):** JPG / PNG / animated GIF sources up to **20 MiB** are validated (signature, dimensions ≤ 4096 px, GIF frame count ≤ 1200, estimated decoded memory ≤ 320 MiB, corruption) and **optimised to 240 × 240 / ≤ 512 KiB in a Web Worker before they can be added**. Per-file progress, cancellation, retry, real output size, compression and trade-off notes are shown. Sources stay in tab staging until **Add**; nothing is written to the library while processing.
 - **Photo engine (M2):** real JPG/PNG decode, fill/fit framing, 90° rotation, 1–3× zoom, drag/arrow repositioning, JPEG quality control with automatic quality ladder, PNG transparency or background flattening, smooth or nearest-neighbour **Pixel art** resampling, and byte-for-byte pass-through of already-compliant images.
-- **Animated GIF engine (M2):** real decode/compositing of partial frames and disposal modes 0/1/2/3, transparency and loop count preservation, trimming, FPS targets 5/10/12/15/20 or original timing **with total duration preserved**, palette size 16–256, per-frame or global palette, dithering, smooth or nearest-neighbour scaling, and real re-quantisation + LZW re-encoding. Compliant GIFs pass through byte-for-byte.
+- **Animated GIF engine (M2 + M2.1):** real decode/compositing of partial frames and disposal modes 0/1/2/3 with correct transparent-delta retention (M2.1 fix), transparency and loop count preservation, trimming, FPS targets 5/10/12/15/20 or original timing **with total duration preserved**, palette size 16–256, per-frame or global palette, dithering, smooth or nearest-neighbour scaling, and real re-quantisation + LZW re-encoding using inter-frame delta frames for opaque animations (M2.1) so re-encodes stay compact. Compliant GIFs pass through byte-for-byte.
 - **Smart optimisation (M2):** High Quality / Balanced / Maximum Storage presets, automatic ladder targeting 512 KiB (dither → global palette → smaller palette → lower FPS), explicit trade-off reporting, and a clear explanation when a manual setting cannot reach the target.
 - **Media Editor (M2):** original vs actual optimised preview with replay, live framing canvas, presets and manual controls, trim controls, progress, Optimize / Cancel / Reset, real output statistics (sizes, compression, frames, duration, effective FPS, loop, processing time), **Save as new copy** (default, keeps the original) or **Replace original…** with explicit confirmation and atomic budget-checked replacement.
 - Simulated media library with thumbnails, selection (show on device), rename, delete, reorder (drag or arrow buttons), search, filter and sort.
@@ -119,6 +120,7 @@ python tools/generate_m2_photos.py      # M2 JPG/PNG fixtures (Pillow, seeded)
 - [API contract](docs/api-contract.md)
 - [M1 implementation report](docs/m1-report.md)
 - [M2 media engine report](docs/m2-report.md)
+- [M2.1 GIF compositing fix report](docs/m2.1-report.md)
 
 ## Safety
 
