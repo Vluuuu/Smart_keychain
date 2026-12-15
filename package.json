@@ -1,0 +1,17 @@
+{
+  "name": "vluu",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VLUU — rechargeable 240x240 digital keychain. Firmware + local Studio dashboard.",
+  "scripts": {
+    "dev": "npm --prefix studio run dev",
+    "build": "npm --prefix studio run build",
+    "preview": "npm --prefix studio run preview",
+    "lint": "npm --prefix studio run lint",
+    "typecheck": "npm --prefix studio run typecheck",
+    "test": "npm --prefix studio run test",
+    "test:e2e": "npm --prefix studio run test:e2e",
+    "screenshots": "npm --prefix studio run screenshots",
+    "validate": "npm run lint && npm run typecheck && npm run test && npm run build"
+  }
+}

@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+studio/node_modules/
+
+# Build output
+studio/dist/
+studio/coverage/
+studio/playwright-report/
+studio/test-results/
+studio/.vite/
+*.tsbuildinfo
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# PlatformIO (firmware build artefacts, added in M3)
+firmware/.pio/
+firmware/.vscode/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# WorkBuddy workspace memory stays local
+.workbuddy-ai/

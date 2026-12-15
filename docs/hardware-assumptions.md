@@ -1,0 +1,83 @@
+# Hardware Assumptions & Unresolved Risks
+
+Status: **unverified**. Hardware has not arrived. Nothing in this document is a confirmed specification, pin assignment, or electrical measurement. M0 records assumptions so they can be tested deliberately in M4.
+
+> **Safety gate:** Never connect or charge a LiPo battery — and never apply USB power to a battery-connected board — until the actual board revision, charger IC, protection circuit, battery polarity/connector, and charge current have been identified and measured. Lithium cells can ignite or vent if charged incorrectly.
+
+## 1. Expected hardware
+
+| Item | Expected / assumed | Verification status | Why it matters |
+| --- | --- | --- | --- |
+| MCU board | ESP32-S3 Super Mini, expected ESP32-S3FH4R2 | **Unverified** | “Super Mini” boards vary by vendor, flash, PSRAM, pin breakout, USB bridge, and regulator. Confirm markings, module datasheet and schematic. |
+| Flash | 4 MB | **Unverified** | Partition table, OTA vs no-OTA, LittleFS size and firmware headroom depend on it. |
+| PSRAM | 2 MB | **Unverified** | GIF decode buffers and image scaling strategy depend on PSRAM presence/type. Firmware must not assume it until read at boot. |
+| Display | ST7789VW, 1.3-inch IPS TFT, 240 × 240, SPI | **Unverified** | Controller variant, init sequence, colour order, inversion, gamma, SPI mode and max clock must be confirmed on the real panel. |
+| Backlight | Unknown drive (direct GPIO or transistor) | **Unverified** | Determines whether PWM dimming is safe and what brightness range is usable. Do not drive a backlight from a GPIO until current is measured. |
+| Battery | Protected 3.7 V LiPo 402030 | **Unverified** | Actual capacity, protection board, connector polarity, max charge/discharge current and temperature behaviour must be confirmed. |
+| USB-C | Programming + charging | **Unverified** | Charger IC, charge current, charge status output, CC resistors, data routing and whether USB and battery can be present safely are unknown. |
+| Slide switch | SS12D00 | **Unverified** | Contact rating and configuration (SPDT/SPST) must be checked; decide whether it switches battery, load, or a sense pin. |
+| Buttons | 2 × 3 × 4 × 2 mm SMD tactile | **Unverified** | Pin choices, pull-ups, active level, debounce and wake-from-sleep capability must be confirmed. |
+| Enclosure | Custom PETG, dovetail snap-lock head | Not built | Tolerances, snap fatigue, wall thickness, button travel, lanyard clearance and later IPX4 sealing are unresolved. |
+| Wiring | Direct point-to-point soldered | Not built | No carrier board; strain relief and serviceability are risks. |
+
+## 2. Pin mapping
+
+No pin mapping is approved. The table below is intentionally blank; M4 fills it only after tracing the actual board.
+
+| Function | Assigned GPIO | Verified on hardware? | Notes |
+| --- | --- | --- | --- |
+| TFT SCK / MOSI / CS / DC / RST | TBD | No | Check board silkscreen and continuity. |
+| TFT backlight | TBD | No | Confirm transistor/driver and current first. |
+| Button A (previous) | TBD | No | Avoid strapping pins unless pull state is validated. |
+| Button B (next) | TBD | No | As above. |
+| Battery sense (if fitted) | TBD | No | Only if a divider and ADC-safe voltage are confirmed. |
+| Switch sense (if used) | TBD | No | Or switch may be purely in the power path. |
+
+ESP32-S3 constraints to respect during pin selection (verify against the actual module datasheet): GPIO0/3/45/46 are strapping pins; GPIO19/20 are native USB D−/D+; GPIO26–32 are typically tied to SPI flash/PSRAM on integrated modules; GPIO33–37 may be unavailable on octal PSRAM parts. Do not finalise a mapping from this list alone.
+
+## 3. Unresolved risks
+
+| # | Risk | Impact | Likelihood | Mitigation / gate | Milestone |
+| --- | --- | --- | --- | --- | --- |
+| H1 | Board is not the expected ESP32-S3FH4R2 / 4 MB flash / 2 MB PSRAM | Partition, memory plan and pin availability wrong | Medium | Photograph markings, read flash/PSRAM size at boot, confirm with vendor docs before writing final partition table | M4 |
+| H2 | Charger circuit behaviour unknown | Over-current, no charge termination, back-powering USB, cell damage | Medium | Identify charger IC, measure charge current into a safe dummy load / protected cell, verify NTC if present, never leave unattended | M4 |
+| H3 | Battery protection/polarity mismatch | Short circuit, cell damage, fire | Low–Medium | Verify connector polarity and protection board with multimeter before connecting; use a fused bench supply for first power-up | M4 |
+| H4 | Backlight not PWM-safe or draws more than GPIO rating | Damaged GPIO or unstable rail | Medium | Trace backlight net, measure current, add transistor/MOSFET driver if needed; validate brightness range | M4 |
+| H5 | SS12D00 switch current rating or wiring unsuitable | Voltage drop, reset, switch failure | Medium | Measure resistance/rating; prefer switching a regulator enable or high-impedance sense input | M4 |
+| H6 | Panel init/colour inversion/offset wrong | Wrong colours, tearing, offset image | Medium | Test known pattern and colour bars; confirm ST7789VW init and SPI clock on the actual panel | M4 |
+| H7 | No free GPIO / pin conflicts | Rework required | Medium | Reserve a pin budget table before soldering; test each peripheral independently | M4 |
+| H8 | PSRAM unavailable or incompatible with TFT_eSPI/AnimatedGIF | GIF frame rate poor or memory exhaustion | Medium | Read PSRAM at boot; design for graceful fallback; measure decode path in M3/M5 | M3/M5 |
+| H9 | Wi-Fi AP power draw hurts battery life | Short runtime | High | Keep Wi-Fi off by default; define explicit session window and idle shutdown; measure in M5 | M5 |
+| H10 | 2.0 MiB simulator budget does not match final LittleFS size | Studio and firmware limits disagree | Medium | Measure firmware binary in M3, finalise partition table, update shared constants and docs | M3 |
+| H11 | IPX4 sealing conflicts with snap-lock head and buttons | Water ingress | Medium | Treat IPX4 as a separate M6 design pass with gaskets/vent; splash-test enclosure only before electronics | M6 |
+| H12 | GIF performance and battery life on real hardware | Stutter, heat, short runtime | Medium | Non-blocking playback, frame pacing, brightness/sleep tuning, extended stability tests | M5 |
+
+## 4. Open product/security decisions
+
+These are deliberately not invented in M0/M1:
+
+- **AP credentials:** open AP vs WPA2 with a printed/derived password. An open AP lets anyone nearby change media; a password adds UX friction. Decision needed before M3.
+- **How the AP session is triggered:** long-press on a key, both keys, USB presence, or a short boot window. Must not conflict with prev/next navigation or wake.
+- **Button behaviour:** confirm short press = previous/next, long press semantics, debounce interval, and whether keys wake the screen without navigating.
+- **Switch role:** hard power disconnect vs firmware sleep/enable input.
+- **Battery sensing:** whether a divider is fitted and whether battery percentage can be estimated safely.
+- **Factory reset:** not exposed over the v1 API; decide whether a key combination resets settings/media.
+
+## 5. M4 hardware integration gate
+
+Complete in order; do not skip ahead to soldering:
+
+1. Photograph and identify the board revision, module markings, charger IC, regulator, and USB-C wiring.
+2. Verify battery connector polarity and protection circuit; confirm cell voltage and datasheet limits.
+3. Power the board from a current-limited bench supply without a LiPo; measure idle and peak current.
+4. Verify 3.3 V rail, flash size and PSRAM detection; record results.
+5. Test display alone: logic levels, SPI signals, init, colour order, backlight current, PWM dimming.
+6. Test each button alone with pull-ups and debounce; confirm no boot strapping conflicts.
+7. Verify switch behaviour and charger behaviour separately before connecting the battery.
+8. Only then assemble, flash, and record real measurements — clearly labelled as measured, replacing simulator placeholders.
+
+## 6. What the simulator does *not* claim
+
+- The 2.0 MiB storage budget, 512 KiB per-file limit, 24-item limit, brightness range and sleep behaviour are **simulator policy defaults** chosen for M1. They are not measurements or datasheet values.
+- No power, runtime, temperature, charge-time, SPI throughput or GIF frame-rate figures are reported anywhere in M1.
+- “Simulated” labels in Studio are intentional and must remain until replaced by verified transport and measurements.
