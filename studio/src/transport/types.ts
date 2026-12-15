@@ -1,6 +1,9 @@
 import type {
+  ConnectionStatus,
+  DeviceHealth,
   DeviceSettings,
   NewMediaInput,
+  PlaybackAction,
   ReplaceMediaInput,
   StudioSnapshot,
 } from '../domain/types';
@@ -9,6 +12,7 @@ export type GatewayKind = 'simulator' | 'device';
 
 export type GatewayErrorCode =
   | 'invalid'
+  | 'forbidden'
   | 'not_found'
   | 'quota'
   | 'library_full'
@@ -63,4 +67,16 @@ export interface VluuGateway {
 
   /** Simulator-only maintenance operation; device transport reports `unsupported`. */
   reset(): Promise<StudioSnapshot>;
+
+  /** Optional real-device health probe. */
+  checkHealth?(): Promise<DeviceHealth>;
+
+  /** Optional real-device connection status. */
+  getConnectionStatus?(): ConnectionStatus;
+
+  /** Optional real-device playback command (play/pause/next/prev/wake/sleep). */
+  controlPlayback?(action: PlaybackAction): Promise<StudioSnapshot>;
+
+  /** Optional real-device factory reset requiring explicit confirmation token. */
+  factoryReset?(confirmationToken: string): Promise<StudioSnapshot>;
 }

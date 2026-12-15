@@ -6,10 +6,10 @@ VLUU is built as two cooperating systems:
 
 | System | What it is | Status |
 | --- | --- | --- |
-| **VLUU Firmware** | Embedded C++ on an ESP32-S3 Super Mini, hosting a local Wi-Fi AP (`VLUU-XXXX`) and dashboard at `192.168.4.1` | M3 — not implemented |
-| **VLUU Studio** | Local, offline-capable web dashboard for media, editing and settings | **M0–M2 implemented** (simulator + browser media engine) |
+| **VLUU Firmware** | Embedded C++ on an ESP32-S3 Super Mini, hosting an on-demand local WPA2 Wi-Fi AP (`VLUU-XXXX`) and serving VLUU Studio at `http://192.168.4.1` | **M3 implemented & compiled** (host-tested; M4 hardware bring-up pending) |
+| **VLUU Studio** | Local, offline-capable web dashboard for media, editing and settings (`SimulatorGateway` + real-device `HttpGateway`) | **M0–M3 implemented** (simulator + media engine + real-device HTTP transport + embedded gzip build) |
 
-> **Current build: M0 + M1 + M2.** Physical hardware has not arrived. Studio runs entirely against a browser-local **simulated device** and never talks to hardware. No measurement in the UI is a physical measurement.
+> **Current build: M0 + M1 + M2 + M2.1 + M3.** Physical hardware has not arrived. Firmware compiles for ESP32-S3 (`1.11 MiB` binary, `2.625 MiB` LittleFS image containing the `208.0 KiB` gzipped Studio) and passes native C++ + mock HTTP integration tests. No physical hardware measurement is claimed until M4.
 
 ## Screenshots
 
@@ -39,13 +39,18 @@ The development server binds to `127.0.0.1` only. No CDN, external API, account 
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the Studio dev server at `http://127.0.0.1:5173/` |
+| `npm run dev` | Start the Studio dev server at `http://127.0.0.1:5173/` (simulator mode) |
 | `npm run build` | Type-check and build production assets into `studio/dist/` |
+| `npm run build:embedded` | Build embedded device-mode Studio (`VITE_VLUU_TRANSPORT=device`, no demo media) and stage gzipped `/www` into `firmware/data/www/` |
+| `npm run build:firmware` | Compile ESP32-S3 firmware binary (`firmware/.pio/build/vluu-s3/firmware.bin`) |
+| `npm run build:firmware-fs` | Build embedded Studio and generate LittleFS image (`littlefs.bin`) |
+| `npm run test:firmware` | Compile and run native C++ firmware unit tests + real `AnimatedGIF` RGB565 verification |
+| `npm run mock:device` | Launch host-side mock device HTTP server + embedded Studio at `http://127.0.0.1:8787/` |
 | `npm run preview` | Serve the production build at `http://127.0.0.1:4173/` |
 | `npm run lint` | ESLint with zero-warning policy |
 | `npm run typecheck` | TypeScript strict check |
-| `npm run test` | Vitest unit and component tests |
-| `npm run test:e2e` | Playwright flows on desktop and mobile Chrome (uses installed Google Chrome) |
+| `npm run test` | Vitest unit, component, and `HttpGateway` mock-server tests |
+| `npm run test:e2e` | Playwright flows on desktop and mobile Chrome (simulator + embedded device mock) |
 | `npm run benchmark` | Run the real media engine in Chrome against all fixtures → `docs/m2-benchmarks.json` + table |
 | `npm run screenshots` | Capture deterministic desktop + mobile screenshots into `screenshots/` |
 | `npm run validate` | lint → typecheck → unit tests → production build |
@@ -65,15 +70,20 @@ python tools/generate_m2_photos.py      # M2 JPG/PNG fixtures (Pillow, seeded)
 ├── docs/
 │   ├── architecture.md          # System design, Studio layers, media engine, transport boundary
 │   ├── hardware-assumptions.md  # Unverified hardware assumptions, risks, M4 gate
-│   ├── api-contract.md          # Firmware ↔ Studio REST contract (v1, draft for M3)
+│   ├── api-contract.md          # Firmware ↔ Studio REST contract (v1, implemented in M3)
 │   ├── m1-report.md             # M0/M1 implementation report
 │   ├── m2-report.md             # M2 media engine report, benchmarks, bundle footprint
 │   ├── m2.1-report.md           # M2.1 GIF compositing fix, delta encoder, owner-GIF verification
+│   ├── m3-report.md             # M3 ESP32-S3 firmware, flash/RAM budget, host & mock tests
+│   ├── m4-hardware-checklist.md # M4 electrical safety gates, bring-up, and assembly checklist
+│   ├── m3-embedded-footprint.json # Measured LittleFS /www embedded Studio footprint (generated)
 │   └── m2-benchmarks.json       # Machine-readable benchmark results (generated)
-├── firmware/                    # M0 scaffold only — intentionally not buildable until M3
-│   ├── platformio.ini           # Pinned dependency versions, placeholder board
-│   ├── partitions/vluu_4mb.csv  # Draft 4 MB partition layout
-│   └── src/main.cpp             # Compile-stopping placeholder
+├── firmware/                    # M3 ESP32-S3 firmware (PlatformIO + Arduino ESP32)
+│   ├── platformio.ini           # Pinned verified deps, provisional TFT_eSPI setup, 4 MB layout
+│   ├── partitions/vluu_4mb.csv  # 4 MiB flash partition layout (1.25 MiB app0, 2.625 MiB littlefs)
+│   ├── include/                 # Centralized provisional board_config.h + modular headers
+│   ├── src/                     # Core C++17 modules, display, media, storage, NVS, Wi-Fi AP, HTTP
+│   └── test/                    # Native host-side C++ unit & AnimatedGIF pixel-exact tests
 ├── screenshots/                 # Desktop + mobile captures from the simulator
 ├── studio/                      # VLUU Studio (React + TypeScript + Vite)
 │   ├── public/demo/             # Original demo media shipped with the simulator
@@ -90,28 +100,20 @@ python tools/generate_m2_photos.py      # M2 JPG/PNG fixtures (Pillow, seeded)
 └── tools/                       # Reproducible demo + fixture generators
 ```
 
-## What works now (M2)
+## What works now (M3)
 
-- Responsive, dark-first Studio shell with **Overview**, **Media Library**, **Media Editor** and **Device Settings**; preserved M1 visual identity, lime accent and simulator behaviour.
-- Device preview modelled on the enclosure: square 240 × 240 screen, lanyard tab, side keys, interchangeable cat-ear head, pixel-sharp preview for pixel-art media.
-- **Upload pipeline (M2):** JPG / PNG / animated GIF sources up to **20 MiB** are validated (signature, dimensions ≤ 4096 px, GIF frame count ≤ 1200, estimated decoded memory ≤ 320 MiB, corruption) and **optimised to 240 × 240 / ≤ 512 KiB in a Web Worker before they can be added**. Per-file progress, cancellation, retry, real output size, compression and trade-off notes are shown. Sources stay in tab staging until **Add**; nothing is written to the library while processing.
-- **Photo engine (M2):** real JPG/PNG decode, fill/fit framing, 90° rotation, 1–3× zoom, drag/arrow repositioning, JPEG quality control with automatic quality ladder, PNG transparency or background flattening, smooth or nearest-neighbour **Pixel art** resampling, and byte-for-byte pass-through of already-compliant images.
-- **Animated GIF engine (M2 + M2.1):** real decode/compositing of partial frames and disposal modes 0/1/2/3 with correct transparent-delta retention (M2.1 fix), transparency and loop count preservation, trimming, FPS targets 5/10/12/15/20 or original timing **with total duration preserved**, palette size 16–256, per-frame or global palette, dithering, smooth or nearest-neighbour scaling, and real re-quantisation + LZW re-encoding using inter-frame delta frames for opaque animations (M2.1) so re-encodes stay compact. Compliant GIFs pass through byte-for-byte.
-- **Smart optimisation (M2):** High Quality / Balanced / Maximum Storage presets, automatic ladder targeting 512 KiB (dither → global palette → smaller palette → lower FPS), explicit trade-off reporting, and a clear explanation when a manual setting cannot reach the target.
-- **Media Editor (M2):** original vs actual optimised preview with replay, live framing canvas, presets and manual controls, trim controls, progress, Optimize / Cancel / Reset, real output statistics (sizes, compression, frames, duration, effective FPS, loop, processing time), **Save as new copy** (default, keeps the original) or **Replace original…** with explicit confirmation and atomic budget-checked replacement.
-- Simulated media library with thumbnails, selection (show on device), rename, delete, reorder (drag or arrow buttons), search, filter and sort.
-- Automatic slideshow (3 / 5 / 10 / 30 s) with play/pause; physical-key navigation via on-device keys, panel controls, and `←` / `→` keys; simulated brightness, sleep timeout and wake.
-- Persistent simulator state in IndexedDB (media blobs + metadata + settings + selected item + order). Refreshing restores the library, selection and settings.
-- Storage monitor against a **simulated 2.0 MiB media budget**, 24-item cap and 512 KiB per-file device profile (provisional — see hardware assumptions).
-- Clear **Simulated** status everywhere; hardware is always shown as not connected. No CDN, external API, telemetry or cloud.
+- **ESP32-S3 firmware (`firmware/`):** Modular C++17 firmware compiling cleanly against `espressif32@9.0.0` (Arduino ESP32 4.0.0) for the expected 4 MiB flash / 2 MiB PSRAM ESP32-S3FH4R2 profile (`1,167,712 B` binary inside `1,310,720 B` `app0`).
+- **Bounded-memory media & GIF compositor:** ST7789VW 240 × 240 RGB565 driver (`TFT_eSPI`), streaming `JPEGDEC`, `PNGdec`, and `AnimatedGIF` (`GIF_DRAW_RAW`) driving VLUU's `GifCompositor` (115,200 B RGB565 framebuffer + 7,200 B 1-bit opacity mask + PSRAM disposal-3 backup with graceful no-PSRAM fallback). Verified pixel-for-pixel across all synthetic delta-encoded GIF fixtures and the owner's local GIF (never committed).
+- **Local storage & NVS:** Non-destructive `LittleFS.begin(false)` mount, atomic temp-file upload/replace, boot orphan recovery and index reconciliation, NVS settings + `activeId` restore + monotonic IDs, and confirmed factory reset (`RESET-VLUU`).
+- **On-demand local Wi-Fi AP & embedded Studio:** WPA2 SoftAP (`VLUU-XXXX` at `http://192.168.4.1`, off by default at boot, Button 2 long-press toggle, 15 min idle auto-shutdown), ESP-IDF `esp_http_server` with Host/Origin CSRF protection and streaming `/api/v1/*` handlers, serving the full pre-compressed Studio SPA (`208.0 KiB` gzipped in `littlefs.bin`) over plain HTTP.
+- **Physical buttons & display sleep:** Debounced, mutually exclusive single/double/long gesture FSM for Button 1 (prev / brightness / sleep-wake) and Button 2 (next / play-pause / Wi-Fi AP), wake-without-navigate, display sleep (`DISPOFF + SLPIN`), and hardware capability gates keeping unverified backlight PWM and battery sensing off until M4.
+- **Studio simulator & real-device transport:** All M1/M2/M2.1 Studio simulator, upload pipeline, and media editor features remain fully functional without hardware; `HttpGateway` supports blob caching, safe `GET` retry, upload progress, playback control, confirmed factory reset, and honest capability reporting.
 
 ## Not implemented (by design)
 
-- M3 firmware: display driver, AnimatedGIF playback, LittleFS, NVS, Wi-Fi AP, REST API, real transport binding.
-- M4 hardware integration and any physical measurement (pins, charging, power, switch, backlight).
-- M5 optimisation and M6 IPX4 sealing.
-- Cloud, accounts, AI, TTS, external databases, CDNs.
-- A separate lightweight embedded Studio build or serving Studio from device flash — analysed as a trade-off in `docs/m2-report.md`, not implemented.
+- M4 physical hardware bring-up, pin tracing, soldering, charger/LiPo verification, and real electrical/SPI/power measurements (see [`docs/m4-hardware-checklist.md`](docs/m4-hardware-checklist.md)).
+- M5 performance/battery optimisation and M6 IPX4 enclosure sealing.
+- Cloud, accounts, AI, TTS, external databases, CDNs, or fabricated battery telemetry.
 
 ## Documentation
 
@@ -121,6 +123,8 @@ python tools/generate_m2_photos.py      # M2 JPG/PNG fixtures (Pillow, seeded)
 - [M1 implementation report](docs/m1-report.md)
 - [M2 media engine report](docs/m2-report.md)
 - [M2.1 GIF compositing fix report](docs/m2.1-report.md)
+- [M3 firmware & real-device integration report](docs/m3-report.md)
+- [M4 hardware bring-up & safety checklist](docs/m4-hardware-checklist.md)
 
 ## Safety
 

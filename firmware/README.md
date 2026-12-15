@@ -1,54 +1,60 @@
-# VLUU Firmware
+# VLUU Firmware (M3)
 
-Status: **M0 scaffold only.** No firmware is implemented in M0/M1, no binary has been built, and nothing here has been flashed to hardware.
+Status: **M3 implemented, compiled for ESP32-S3, and verified via host-side C++ & mock-HTTP test suites.** Physical hardware has not arrived; all GPIOs and electrical gates remain **provisional and unverified until M4**.
 
-## Why this directory exists
+## Stack & Verified Dependencies
 
-- It fixes the intended project layout and pins the dependency versions that were looked up in the PlatformIO registry on 2026-12-15:
-  - `platform = espressif32@9.0.0`
-  - `bodmer/TFT_eSPI@2.5.43`
-  - `bitbank2/AnimatedGIF@2.2.3`
-- `src/main.cpp` contains a deliberate `#error` so the scaffold cannot be mistaken for a buildable firmware.
-- `partitions/vluu_4mb.csv` is a draft 4 MB layout (1.25 MiB app, ~2.6 MiB LittleFS, 20 KiB NVS, 8 KiB otadata, 64 KiB coredump). It is not active and not validated.
-- `board = esp32-s3-devkitc-1` is a placeholder. The actual ESP32-S3 Super Mini needs a verified board definition in M4 (flash, PSRAM, USB, pin breakout).
+- **PlatformIO Core 6.2.0**, `platform = espressif32@9.0.0` (Arduino ESP32 `4.0.0` / Xtensa GCC `15.2.0`)
+- `bodmer/TFT_eSPI@2.5.43` — ST7789VW 240 × 240 SPI display driver (provisional pins, configurable SPI freq/orientation/offsets/colour order/inversion)
+- `bitbank2/AnimatedGIF@2.2.3` — streaming LZW GIF frame decoder in `GIF_DRAW_RAW` mode driving VLUU's bounded-memory `GifCompositor` (handles disposal 0/1/2/3, transparent delta frames, local/global palettes)
+- `bitbank2/JPEGDEC@1.8.5` — streaming baseline JPEG decoder (`bb_spi_lcd` ignored to avoid unused bloat)
+- `bitbank2/PNGdec@1.1.6` — streaming PNG decoder
+- `bblanchon/ArduinoJson@7.4.3` — bounded JSON parsing/serialization for `/meta/index.json` and `/api/v1/*`
+- Built-in ESP-IDF `esp_http_server`, `LittleFS` (`formatOnFail = false`), `Preferences` (NVS), `WiFi` SoftAP
 
-## Planned M3 layout
+## Layout
 
 ```text
 firmware/
-├── platformio.ini
-├── partitions/vluu_4mb.csv
+├── platformio.ini                   # ESP32-S3 build config + pinned verified dependencies
+├── partitions/vluu_4mb.csv          # 4 MiB flash layout (1.25 MiB app0, 2.625 MiB littlefs)
 ├── include/
-│   ├── board_config.h      # verified pins only (M4)
-│   ├── api_handlers.h
-│   ├── media_store.h
-│   ├── playback.h
-│   └── settings_store.h
-└── src/
-    ├── main.cpp
-    ├── display/            # TFT_eSPI setup, brightness, sleep
-    ├── media/              # LittleFS store, index, validation
-    ├── playback/           # non-blocking GIF + slideshow scheduler
-    ├── net/                # on-demand AP, HTTP server, /api/v1 handlers
-    └── power/              # idle/sleep, Wi-Fi shutdown
+│   ├── board_config.h               # Centralized PROVISIONAL GPIOs, display, timings, gates, limits
+│   └── vluu/                        # Modular C++ headers (core + ESP32 subsystems)
+├── src/
+│   ├── main.cpp                     # Boot sequence, non-blocking cooperative loop, WDT feed
+│   ├── core/                        # Platform-independent C++17 modules (host-tested natively)
+│   ├── display/                     # ST7789VW TFT_eSPI driver, display sleep, gated PWM backlight
+│   ├── media/                       # Streaming JPEG/PNG/GIF decoder + bounded GifCompositor
+│   ├── storage/                     # LittleFS non-destructive mount, atomic upload/replace, recovery
+│   ├── settings/                    # NVS settings, activeId, monotonic ID seq, WPA2 AP password
+│   ├── net/                         # On-demand WPA2 AP (VLUU-XXXX) + esp_http_server REST/SPA
+│   └── power/                       # Boot hardware probe, task watchdog, periodic Serial diagnostics
+├── data/www/                        # Staged pre-compressed Studio assets (generated, git-ignored)
+└── test/                            # Host-side native C++ unit & AnimatedGIF pixel-exact tests
 ```
 
-## Planned stack
+## Build & Test Commands
 
-- PlatformIO + Arduino ESP32 framework
-- TFT_eSPI (ST7789VW 240 × 240, SPI) — init sequence verified on hardware
-- AnimatedGIF — timing, transparency, disposal; PSRAM buffering only if verified
-- LittleFS for media, Preferences/NVS for settings and `activeId`
-- Custom partition table once firmware size is measured
+From the repository root:
 
-## Contract and safety
+```bash
+npm run build:embedded     # Build embedded VLUU Studio & stage gzipped /www into firmware/data/www/
+npm run build:firmware     # Compile ESP32-S3 firmware binary (firmware/.pio/build/vluu-s3/firmware.bin)
+npm run build:firmware-fs  # Build embedded Studio + LittleFS image (littlefs.bin)
+npm run test:firmware      # Run native C++ core unit tests + real AnimatedGIF pixel-exact verification
+npm run mock:device        # Launch host-side HTTP mock server + embedded gzipped Studio on :8787
+```
 
-- REST endpoints, payloads, limits and errors: [`docs/api-contract.md`](../docs/api-contract.md).
-- Hardware assumptions, risks and the M4 gate: [`docs/hardware-assumptions.md`](../docs/hardware-assumptions.md).
-- **Do not connect or charge a LiPo battery before electrical verification.**
+## Measured M3 Build Artifacts (4 MiB Flash Target)
 
-## Gate to start M3
+- **`firmware.bin`:** `1,167,712 B` (`1,140.3 KiB`, `89.1%` of `1,310,720 B` `app0` partition — `143,008 B` headroom)
+- **Static DRAM (`.data` + `.bss`):** `53,248 B` (`16.2%` of `327,680 B` internal RAM)
+- **Embedded Studio `/www`:** `213,005 B` (`208.0 KiB`) across 10 files (gzipped JS/CSS/HTML/SVG + raw WOFF2 fonts)
+- **`littlefs.bin`:** `2,752,512 B` (`2.625 MiB` partition, all 10 `/www` files verified via `mklittlefs -l`)
 
-1. Owner approves M2/M3 scope.
-2. Display, storage and non-blocking playback are validated in the M1/M2 browser engine where applicable.
-3. Hardware assumptions needed for pin-safe compilation are confirmed far enough to avoid inventing a pin map (at minimum board revision, display wiring intent, button pins). If hardware is still unavailable, M3 work must stop at hardware-independent modules or use clearly marked compile-time placeholders — never presented as verified.
+## Safety & M4 Bring-Up Gate
+
+- **Do NOT connect or charge a LiPo battery** until every electrical check in [`docs/m4-hardware-checklist.md`](../docs/m4-hardware-checklist.md) has been completed and signed off.
+- REST API contract: [`docs/api-contract.md`](../docs/api-contract.md).
+- M3 engineering report: [`docs/m3-report.md`](../docs/m3-report.md).

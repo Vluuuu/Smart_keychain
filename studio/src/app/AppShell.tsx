@@ -32,25 +32,35 @@ export function AppShell() {
   const [uploadFiles, setUploadFiles] = useState<File[] | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [asleep, setAsleep] = useState(false);
+  const isDevice = snapshot.device.transport === 'device';
+  const [simAsleep, setSimAsleep] = useState(false);
   const [activityNonce, setActivityNonce] = useState(0);
+  const asleep = isDevice ? Boolean(snapshot.playback?.asleep) : simAsleep;
 
-  /** Explicit user interaction wakes the virtual display and restarts the idle timer. */
+  /** Explicit user interaction wakes the display and restarts the idle timer. */
   const registerActivity = useCallback(() => {
-    setAsleep(false);
+    if (isDevice) {
+      if (snapshot.playback?.asleep) {
+        void actions.controlPlayback('wake');
+      }
+      return;
+    }
+    setSimAsleep(false);
     setActivityNonce((value) => value + 1);
-  }, []);
+  }, [isDevice, snapshot.playback?.asleep, actions]);
 
   const wake = registerActivity;
 
-  // Idle sleep timer. Settings changes also restart the timer and wake the screen.
+  // Idle sleep timer (simulator only; real device owns its own sleep timer).
   useEffect(() => {
-    setAsleep(false);
+    if (isDevice) return;
+    setSimAsleep(false);
     const timeout = snapshot.settings.sleepTimeoutSec;
     if (timeout <= 0) return;
-    const timer = window.setTimeout(() => setAsleep(true), timeout * 1000);
+    const timer = window.setTimeout(() => setSimAsleep(true), timeout * 1000);
     return () => window.clearTimeout(timer);
   }, [
+    isDevice,
     snapshot.settings.sleepTimeoutSec,
     snapshot.settings.brightness,
     snapshot.settings.slideshowEnabled,
@@ -58,12 +68,11 @@ export function AppShell() {
     activityNonce,
   ]);
 
-  // Automatic slideshow. Advances do not count as user activity, so the screen
-  // still sleeps on schedule and the slideshow pauses until woken.
+  // Automatic slideshow (simulator only; real device owns standalone playback).
   const slideshowEnabled = snapshot.settings.slideshowEnabled;
   const slideshowIntervalSec = snapshot.settings.slideshowIntervalSec;
   useEffect(() => {
-    if (!slideshowEnabled || asleep || snapshot.media.length < 2) return;
+    if (isDevice || !slideshowEnabled || asleep || snapshot.media.length < 2) return;
 
     const timer = window.setInterval(() => {
       const live = gateway.getSnapshot();
@@ -77,6 +86,7 @@ export function AppShell() {
 
     return () => window.clearInterval(timer);
   }, [
+    isDevice,
     slideshowEnabled,
     slideshowIntervalSec,
     snapshot.media.length,
@@ -91,6 +101,10 @@ export function AppShell() {
         wake();
         return;
       }
+      if (isDevice) {
+        void actions.controlPlayback(delta > 0 ? 'next' : 'prev');
+        return;
+      }
       setActivityNonce((value) => value + 1);
 
       const { media, activeId } = snapshot;
@@ -102,7 +116,7 @@ export function AppShell() {
         void actions.setActiveMedia(next.id);
       }
     },
-    [asleep, wake, snapshot, actions],
+    [asleep, wake, isDevice, snapshot, actions],
   );
 
   const toggleSlideshow = useCallback(() => {

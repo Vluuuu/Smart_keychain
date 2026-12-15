@@ -1,6 +1,6 @@
 # VLUU Architecture
 
-Status: M0 + M1 + M2 implemented. Firmware is a scaffold only; hardware is not connected.
+Status: **M0 + M1 + M2 + M2.1 + M3 implemented.** Embedded ESP32-S3 firmware, LittleFS dashboard image, and Studio `HttpGateway` compile and pass host-side + mock integration verification. Physical hardware has not arrived; physical bring-up begins in M4.
 
 ## 1. System context
 
@@ -32,7 +32,7 @@ The device is designed to work standalone. The browser is a maintenance and auth
 | Media engine | `studio/src/media/` | Browser-side photo/GIF processing: structure probe, timing maths, palette/dither/LZW encode, canvas transform + JPEG/PNG encode, optimisation ladders, pass-through rules, typed errors, Web Worker entry and client (`AbortSignal` cancellation, lazy worker creation). No React, no storage. |
 | Transport contract | `studio/src/transport/types.ts` | `VluuGateway` command interface and typed `GatewayError`. The only surface the UI uses to read or mutate device state. |
 | Simulator transport | `studio/src/transport/simulator/` | In-browser virtual device: state machine, validation, persistence, demo seeding. |
-| Real-device transport | `studio/src/transport/http/` | HTTP implementation of the same gateway against `/api/v1/*`. **Not wired into the app in M1**; reserved for M3. |
+| Real-device transport | `studio/src/transport/http/` | HTTP implementation of `VluuGateway` against `/api/v1/*` with blob caching, safe `GET` retry, upload progress, playback control, health checks, and confirmed factory reset. Auto-selected on `192.168.4.1`, embedded builds (`VITE_VLUU_TRANSPORT=device`), or `?transport=device`. |
 | App/state | `studio/src/app/` | `StudioProvider` bootstraps the gateway, exposes actions, handles errors/toasts, runs slideshow + sleep timers, hash routing, upload staging + optimisation coordination (`uploadQueue.ts`). |
 | Presentation | `studio/src/components/`, `studio/src/pages/` | Shell, device mockup, panels, dialogs, four pages. The media editor is lazy-loaded (`React.lazy`) so the engine/client modules are not part of the initial route bundle. |
 
@@ -56,9 +56,9 @@ interface VluuGateway {
 ```
 
 - The UI never imports IndexedDB, `fetch`, or simulator internals. It only consumes `StudioSnapshot` and calls gateway commands.
-- `createGateway()` returns `SimulatorGateway` in M1. There is no hidden fallback that pretends to talk to hardware; `HttpGateway` is explicit and unused until M3 binds it.
-- `reset()` is a simulator maintenance operation. `HttpGateway.reset()` reports `unsupported`; factory reset is not part of the v1 device API.
-- `MediaItem` carries a `Blob`; the UI creates and revokes object URLs at the component boundary. This keeps the same model shape for simulator and future device fetches.
+- `createGateway()` selects `HttpGateway` when built for the device (`VITE_VLUU_TRANSPORT=device`), served from `192.168.4.1`, or explicitly requested via `?transport=device[&deviceUrl=…]`; otherwise it returns `SimulatorGateway` so browser-only operation without hardware remains intact.
+- `reset()` is a simulator maintenance operation (`HttpGateway.reset()` reports `unsupported`). Real-device factory reset uses `factoryReset(confirmationToken)` (`POST /api/v1/factory-reset` with explicit `RESET-VLUU` confirmation).
+- `MediaItem` carries a `Blob`; the UI creates and revokes object URLs at the component boundary. `HttpGateway` caches blobs by `(id, size, updatedAt, kind)` across refreshes to minimize AP traffic.
 
 ### Simulator state and persistence
 
@@ -151,27 +151,42 @@ M2 separates **source** limits from the device profile:
 
 All of these live in `studio/src/domain/constants.ts` and must be reconciled with measured firmware binary size and the final partition table in M3.
 
-Production footprint (see `docs/m2-report.md` for the measured table): app code + HTML + CSS + worker is **477.5 KiB raw / 139.7 KiB gzip**, with no WASM; the initial route is ~107.6 KiB gzip excluding fonts and seeded demo media. Against the draft `vluu_4mb.csv` (`app0` 1.25 MiB, `littlefs` 2.625 MiB), keeping Studio as a separate local browser app (current architecture) costs the firmware nothing; a lightweight embedded build or serving the full SPA from LittleFS are documented trade-offs only and are **not** implemented.
+### Embedded dashboard footprint & LittleFS budget (M3 measured)
 
-## 3. Firmware architecture (planned, M3)
+- **Embedded Studio build (`npm run build:embedded`):** sets `VITE_VLUU_TRANSPORT=device`, excludes simulator-only `public/demo/*` (333.0 KiB), uses ≤ 31-char LittleFS-safe hashed filenames for `tool-mklittlefs`, and pre-compresses HTML/JS/CSS/SVG with gzip level 9 (keeping already-compressed WOFF2 fonts raw).
+- **Measured `/www` footprint:** **213,005 B (208.0 KiB) stored** / 570,383 B raw across 10 files (full SPA including lazy Media Editor, GIF/photo Web Worker engine, and local fonts).
+- **Measured `firmware.bin`:** **1,167,712 B (1,140.3 KiB)** inside the 1.25 MiB (`1,310,720 B`) `app0` partition (**143,008 B headroom**).
+- **Measured `littlefs.bin`:** **2,752,512 B (2.625 MiB)** partition (`subtype = littlefs` / `0x83`), leaving **~2.39 MiB** raw after `/www` blocks and **2.00 MiB** configured media quota (dynamically capped on mount to actual LittleFS free/usable space).
+- **Plain-HTTP compatibility:** audited and verified in Chrome (desktop & mobile) over plain HTTP (`http://127.0.0.1:<port>/` serving gzipped `/www/`): module Web Workers, `OffscreenCanvas`, `createImageBitmap`, `Blob`/`ObjectURL`, `crypto.getRandomValues`, `fetch`, and `XMLHttpRequest` all work without HTTPS or service workers.
+
+## 3. Firmware architecture (M3 implemented, hardware pending M4)
 
 ```text
-main.cpp
- ├─ board_config.h        verified pins, display/backlight, buttons, switch sense
- ├─ display/              TFT_eSPI init, brightness, sleep, 240x240 blit
- ├─ media/                LittleFS files, metadata index, GIF decoder (AnimatedGIF)
- ├─ playback/             non-blocking scheduler: GIF frame timing, slideshow, button events
- ├─ settings/             Preferences/NVS with validation + defaults
- ├─ net/                  on-demand AP (VLUU-XXXX), HTTP server, REST handlers
- └─ power/                idle detection, screen sleep, Wi-Fi shutdown policy
+firmware/src/main.cpp          Cooperative non-blocking loop + WDT feed + button/API wiring
+ ├─ include/board_config.h     Centralized PROVISIONAL GPIOs, SPI/display, timings, limits, gates
+ ├─ core/                      Pure C++17 modules (host-compiled & unit-tested without Arduino)
+ │   ├─ validation.cpp         Streaming JPEG/PNG/GIF validation, name/settings/config validation
+ │   ├─ button_fsm.cpp         Debounced single/double/long gesture FSM (mutually exclusive)
+ │   ├─ playback_fsm.cpp       Non-blocking slideshow, display sleep/wake, brightness cycle, GIF loops
+ │   ├─ gif_compositor.cpp     Bounded 240x240 RGB565 compositor (disposal 0/1/2/3, alpha mask)
+ │   ├─ media_index.cpp        Fixed-capacity 24-item library model, quotas, permutation, reconcile
+ │   └─ api_security.cpp       Host/Origin/Sec-Fetch-Site CSRF guard, query/path/MIME helpers
+ ├─ display/display_driver.cpp ST7789VW via TFT_eSPI, conditional PWM BL, SLPIN/DISPOFF sleep
+ ├─ media/media_decoder.cpp    Streaming JPEGDEC, PNGdec, AnimatedGIF + GifCompositor (PSRAM/RAM)
+ ├─ storage/storage_manager.cpp LittleFS (begin(false)), atomic temp->rename upload/replace, recovery
+ ├─ settings/settings_store.cpp Preferences/NVS settings, activeId, monotonic seq, AP password
+ ├─ net/wifi_ap_manager.cpp    On-demand WPA2 AP (VLUU-XXXX @ 192.168.4.1), 15 min idle shutdown
+ ├─ net/http_server.cpp        ESP-IDF esp_http_server: /api/v1/* streaming REST + /www/*.gz SPA
+ └─ power/health_monitor.cpp   Chip/flash/PSRAM probe, task WDT, periodic Serial health logs
 ```
 
-Design constraints for M3:
+Key M3 firmware guarantees:
 
-- No blocking decode loops that starve button input or the HTTP server; GIF frames are stepped from a scheduler.
-- Wi-Fi AP is off by default and enabled only for an explicit Studio session window; exact trigger and credential policy remain open decisions.
-- LittleFS writes must be atomic enough to survive power loss (write temp → verify → rename, or equivalent). Store metadata separately from blobs.
-- No cloud, no external API, no telemetry.
+- **Non-blocking playback:** GIF frames step one frame per tick from `PlaybackFsm`; HTTP server runs on ESP-IDF `httpd` with a recursive mutex protecting shared library state while streaming uploads/downloads run in 4 KiB chunks outside the lock.
+- **M2.1 GIF compositing parity:** `AnimatedGIF@2.2.3` runs in `GIF_DRAW_RAW` mode feeding `GifCompositor` (115,200 B RGB565 framebuffer + 7,200 B 1-bit opacity mask + PSRAM disposal-3 snapshot with bounded internal-RAM fallback). Evaluated and verified pixel-for-pixel across all synthetic delta fixtures and the owner's local GIF (never committed).
+- **Non-destructive LittleFS mount:** `LittleFS.begin(false)` never auto-formats a failing partition; orphan `/tmp/*` files are swept on boot and `/meta/index.json` is reconciled against actual files on disk.
+- **On-demand WPA2 AP & CSRF protection:** Wi-Fi AP is off at boot, toggled via Button 2 long press, shuts down safely after idle timeout, and blocks cross-origin/DNS-rebinding API requests (`403 forbidden`).
+- **Hardware honesty:** all GPIO assignments and backlight PWM / battery monitor / charger gates stay `0` (`unverified`) until physical verification in M4. No battery percentage or charging status is ever fabricated.
 
 ## 4. Design decisions
 

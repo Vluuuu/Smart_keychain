@@ -42,6 +42,47 @@ export interface DeviceSettings {
   slideshowIntervalSec: SlideshowIntervalSec;
 }
 
+export interface DeviceCapabilities {
+  gpioMapVerified: boolean;
+  backlightPwmVerified: boolean;
+  batteryMonitorVerified: boolean;
+  chargerVerified: boolean;
+  psramAvailable: boolean;
+  psramBytes: number;
+  flashBytes: number;
+  displayInitialized: boolean;
+  storageMounted: boolean;
+  wifiOnDemand: boolean;
+  factoryResetSupported: boolean;
+}
+
+export interface DevicePlaybackState {
+  asleep: boolean;
+  paused: boolean;
+  slideshowActive: boolean;
+  currentGifFrame: number;
+  currentGifLoop: number;
+  gifFinished: boolean;
+}
+
+export interface DeviceHealth {
+  ok: boolean;
+  uptimeMs: number;
+  wifiActive?: boolean;
+  storageMounted?: boolean;
+}
+
+export type PlaybackAction =
+  | 'play'
+  | 'pause'
+  | 'toggle_pause'
+  | 'next'
+  | 'prev'
+  | 'wake'
+  | 'sleep';
+
+export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
+
 export interface DeviceInfo {
   id: string;
   ssid: string;
@@ -53,7 +94,11 @@ export interface DeviceInfo {
     totalBytes: number;
     usedBytes: number;
     maxItems: number;
+    fsTotalBytes?: number;
+    fsUsedBytes?: number;
+    webAssetsBytes?: number;
   };
+  capabilities?: DeviceCapabilities;
 }
 
 export interface StudioSnapshot {
@@ -62,6 +107,8 @@ export interface StudioSnapshot {
   media: MediaItem[];
   activeId: string | null;
   settings: DeviceSettings;
+  /** Optional real-device playback telemetry (not simulated). */
+  playback?: DevicePlaybackState;
   /** Monotonic in-memory revision; not persisted. */
   revision: number;
 }
@@ -84,6 +131,7 @@ export interface NewMediaInput {
   height: number;
   blob: Blob;
   gif?: GifInfo;
+  onProgress?: (loaded: number, total: number) => void;
 }
 
 export interface ReplaceMediaInput {
@@ -93,4 +141,5 @@ export interface ReplaceMediaInput {
   height: number;
   blob: Blob;
   gif?: GifInfo;
+  onProgress?: (loaded: number, total: number) => void;
 }

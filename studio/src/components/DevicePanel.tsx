@@ -32,6 +32,7 @@ export function DevicePanel({
   const headingId = titleId ?? autoId;
 
   const { media, activeId, settings, device } = snapshot;
+  const isDevice = device.transport === 'device';
   const activeIndex = media.findIndex((item) => item.id === activeId);
   const active = activeIndex >= 0 ? (media[activeIndex] ?? null) : null;
   const used = device.storage.usedBytes;
@@ -41,10 +42,13 @@ export function DevicePanel({
   const slideshowOn = settings.slideshowEnabled && slideshowAvailable;
 
   return (
-    <section className={`device-panel device-panel--${variant}`} aria-label="Virtual device">
+    <section
+      className={`device-panel device-panel--${variant}`}
+      aria-label={isDevice ? 'Connected VLUU device' : 'Virtual device'}
+    >
       <header className="device-panel__head">
         <div>
-          <p className="eyebrow">Virtual device</p>
+          <p className="eyebrow">{isDevice ? 'VLUU device' : 'Virtual device'}</p>
           <h2 id={headingId} className="device-panel__title">
             Live preview
           </h2>
@@ -52,7 +56,7 @@ export function DevicePanel({
         <div className="device-panel__head-actions">
           <span className="chip chip--accent chip--mono">
             <span className="status-dot" aria-hidden="true" />
-            Simulated
+            {isDevice ? 'Local AP' : 'Simulated'}
           </span>
           {onClose && (
             <button
@@ -143,7 +147,7 @@ export function DevicePanel({
         <div className="device-facts">
           <div className="fact">
             <div className="fact__row">
-              <span className="eyebrow">Simulated storage</span>
+              <span className="eyebrow">{isDevice ? 'Device storage' : 'Simulated storage'}</span>
               <span className="mono fact__value">
                 {formatMegabytes(used)} / {formatMegabytes(total)}
               </span>
@@ -151,7 +155,7 @@ export function DevicePanel({
             <div
               className="progress"
               role="progressbar"
-              aria-label="Simulated storage used"
+              aria-label={isDevice ? 'Device storage used' : 'Simulated storage used'}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={pct}

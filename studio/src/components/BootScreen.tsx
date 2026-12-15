@@ -1,15 +1,24 @@
+import type { GatewayKind } from '../transport/types';
 import { BrandMark } from './Brand';
 import { Icon } from './Icon';
 
 interface BootScreenProps {
+  kind?: GatewayKind;
   error?: string | null;
   busy?: boolean;
   onRetry?: () => void;
   onReset?: () => void;
 }
 
-export function BootScreen({ error = null, busy = false, onRetry, onReset }: BootScreenProps) {
+export function BootScreen({
+  kind = 'simulator',
+  error = null,
+  busy = false,
+  onRetry,
+  onReset,
+}: BootScreenProps) {
   const failed = Boolean(error);
+  const isDevice = kind === 'device';
 
   return (
     <div className="boot">
@@ -21,28 +30,34 @@ export function BootScreen({ error = null, busy = false, onRetry, onReset }: Boo
         {failed ? (
           <>
             <p className="eyebrow">VLUU Studio</p>
-            <h1>Simulator could not start</h1>
+            <h1>{isDevice ? 'Could not reach VLUU device' : 'Simulator could not start'}</h1>
             <p className="boot__copy">{error}</p>
             <div className="boot__actions">
               <button type="button" className="btn btn--primary" onClick={onRetry} disabled={busy}>
                 <Icon name="refresh" size={16} />
                 Try again
               </button>
-              {onReset && (
+              {onReset && !isDevice && (
                 <button type="button" className="btn btn--secondary" onClick={onReset} disabled={busy}>
                   {busy ? 'Resetting…' : 'Reset local data'}
                 </button>
               )}
             </div>
             <p className="boot__fine">
-              Resetting clears only this browser origin&apos;s simulated VLUU data and restores the demo library.
+              {isDevice
+                ? 'Hold Button 2 on VLUU to enable Wi-Fi, join the VLUU-XXXX network, then open http://192.168.4.1 with mobile data disabled if needed.'
+                : "Resetting clears only this browser origin's simulated VLUU data and restores the demo library."}
             </p>
           </>
         ) : (
           <>
             <p className="eyebrow">VLUU Studio</p>
-            <h1>Starting simulator</h1>
-            <p className="boot__copy">Preparing the virtual keychain and its browser-local library.</p>
+            <h1>{isDevice ? 'Connecting to VLUU' : 'Starting simulator'}</h1>
+            <p className="boot__copy">
+              {isDevice
+                ? 'Reading device state and stored media over the local Wi-Fi AP.'
+                : 'Preparing the virtual keychain and its browser-local library.'}
+            </p>
             <div className="boot__loader" aria-hidden="true">
               <span />
             </div>

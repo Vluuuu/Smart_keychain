@@ -12,6 +12,7 @@ import {
 import type {
   DeviceSettings,
   NewMediaInput,
+  PlaybackAction,
   ReplaceMediaInput,
   StudioSnapshot,
 } from '../domain/types';
@@ -31,6 +32,8 @@ export interface StudioActions {
   reorderMedia: (orderedIds: string[]) => Promise<boolean>;
   setActiveMedia: (id: string | null) => Promise<boolean>;
   updateSettings: (patch: Partial<DeviceSettings>) => Promise<boolean>;
+  controlPlayback: (action: PlaybackAction) => Promise<boolean>;
+  factoryResetDevice: (confirmationToken: string) => Promise<boolean>;
   resetSimulator: () => Promise<boolean>;
   notify: (message: string, tone?: ToastTone) => void;
 }
@@ -104,7 +107,14 @@ export function StudioProvider({ gateway, children }: StudioProviderProps) {
       setSnapshot(next);
       setStatus('ready');
     } catch (error) {
-      setBootError(errorMessage(error, 'The simulator could not start. Please try again.'));
+      setBootError(
+        errorMessage(
+          error,
+          gateway.kind === 'device'
+            ? 'Could not reach the VLUU device. Connect to its Wi-Fi AP and try again.'
+            : 'The simulator could not start. Please try again.',
+        ),
+      );
       setStatus('error');
     }
   }, [gateway]);
@@ -151,6 +161,25 @@ export function StudioProvider({ gateway, children }: StudioProviderProps) {
     }
   }, [resetSimulator]);
 
+  const controlPlayback = useCallback(
+    async (action: PlaybackAction): Promise<boolean> => {
+      if (!gateway.controlPlayback) return false;
+      return runAction(() => gateway.controlPlayback!(action));
+    },
+    [gateway, runAction],
+  );
+
+  const factoryResetDevice = useCallback(
+    async (confirmationToken: string): Promise<boolean> => {
+      if (!gateway.factoryReset) {
+        notify('Factory reset is only available on a connected VLUU device.', 'error');
+        return false;
+      }
+      return runAction(() => gateway.factoryReset!(confirmationToken));
+    },
+    [gateway, runAction, notify],
+  );
+
   const actions = useMemo<StudioActions>(
     () => ({
       addMedia: (input: NewMediaInput) => runAction(() => gateway.addMedia(input)),
@@ -162,10 +191,12 @@ export function StudioProvider({ gateway, children }: StudioProviderProps) {
       setActiveMedia: (id: string | null) => runAction(() => gateway.setActiveMedia(id)),
       updateSettings: (patch: Partial<DeviceSettings>) =>
         runAction(() => gateway.updateSettings(patch)),
+      controlPlayback,
+      factoryResetDevice,
       resetSimulator,
       notify,
     }),
-    [gateway, runAction, resetSimulator, notify],
+    [gateway, runAction, controlPlayback, factoryResetDevice, resetSimulator, notify],
   );
 
   const value = useMemo<StudioContextValue | null>(() => {
@@ -177,10 +208,11 @@ export function StudioProvider({ gateway, children }: StudioProviderProps) {
     return (
       <>
         <BootScreen
+          kind={gateway.kind}
           error={status === 'error' ? bootError : null}
           busy={recovering}
           onRetry={() => void boot()}
-          onReset={() => void recover()}
+          onReset={gateway.kind === 'simulator' ? () => void recover() : undefined}
         />
         <ToastViewport toasts={toasts} onDismiss={dismissToast} />
       </>

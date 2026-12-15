@@ -32,6 +32,7 @@ interface UploadDialogProps {
 interface Progress {
   done: number;
   total: number;
+  transferPct?: number;
 }
 
 function describeProbe(metadata: ProbedMedia): string {
@@ -57,6 +58,7 @@ function isCancellation(error: unknown): boolean {
 
 export function UploadDialog({ open, files, onClose }: UploadDialogProps) {
   const { snapshot, actions } = useStudio();
+  const isDevice = snapshot.device.transport === 'device';
   const { notify } = actions;
   const titleId = useId();
   const [entries, setEntries] = useState<StagedUpload[]>([]);
@@ -318,6 +320,14 @@ export function UploadDialog({ open, files, onClose }: UploadDialogProps) {
         height: info.height,
         blob: uploadOutputBlob(result),
         ...(info.gif ? { gif: info.gif } : {}),
+        ...(isDevice
+          ? {
+              onProgress: (loaded, total) => {
+                const pct = total > 0 ? Math.round((loaded / total) * 100) : 0;
+                setProgress({ done: index, total: selected.length, transferPct: pct });
+              },
+            }
+          : {}),
       });
       if (ok) addedIds.add(entry.id);
       else failed += 1;
@@ -327,7 +337,7 @@ export function UploadDialog({ open, files, onClose }: UploadDialogProps) {
 
     if (failed === 0) {
       notify(
-        `${pluralize(addedIds.size, 'item')} added to the simulator library.`,
+        `${pluralize(addedIds.size, 'item')} added to the ${isDevice ? 'device' : 'simulator'} library.`,
         'success',
       );
       onClose();
@@ -356,7 +366,9 @@ export function UploadDialog({ open, files, onClose }: UploadDialogProps) {
     (entry) => entry.stage === 'valid' && entry.process.state === 'done',
   ).length;
   const buttonLabel = committing
-    ? `Adding ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`
+    ? isDevice && progress.transferPct !== undefined
+      ? `Uploading ${Math.min(progress.done + 1, progress.total)}/${progress.total} (${progress.transferPct}%)…`
+      : `Adding ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`
     : running
       ? `Optimising ${processedCount}/${validCount}…`
       : allocation.count > 0

@@ -5,6 +5,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { Switch } from '../components/Switch';
 import {
+  FACTORY_RESET_TOKEN,
   MAX_BRIGHTNESS,
   MIN_BRIGHTNESS,
   SLEEP_OPTIONS,
@@ -39,9 +40,12 @@ export function SettingsPage() {
   const { snapshot, actions } = useStudio();
   const { notify } = actions;
   const { settings, media, device } = snapshot;
+  const isDevice = device.transport === 'device';
+  const caps = device.capabilities;
   const brightnessId = useId();
   const [resetOpen, setResetOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [resetConfirmText, setResetConfirmText] = useState('');
 
   const used = device.storage.usedBytes;
   const total = device.storage.totalBytes;
@@ -62,12 +66,24 @@ export function SettingsPage() {
 
   const handleReset = async () => {
     if (resetting) return;
+    if (isDevice && resetConfirmText.trim() !== FACTORY_RESET_TOKEN) {
+      notify(`Type ${FACTORY_RESET_TOKEN} to confirm factory reset.`, 'error');
+      return;
+    }
     setResetting(true);
-    const ok = await actions.resetSimulator();
+    const ok = isDevice
+      ? await actions.factoryResetDevice(FACTORY_RESET_TOKEN)
+      : await actions.resetSimulator();
     setResetting(false);
     if (ok) {
       setResetOpen(false);
-      notify('Simulator reset to the demo library and default settings.', 'success');
+      setResetConfirmText('');
+      notify(
+        isDevice
+          ? 'Device factory reset complete. Library cleared and default settings restored.'
+          : 'Simulator reset to the demo library and default settings.',
+        'success',
+      );
     }
   };
 
@@ -77,8 +93,9 @@ export function SettingsPage() {
         <p className="eyebrow">Device Settings</p>
         <h1>Tune the display and playback.</h1>
         <p className="page-sub">
-          Changes apply immediately to the simulated device and persist in this browser. Hardware
-          controls stay marked as unverified until M4.
+          {isDevice
+            ? `Changes are persisted to NVS on ${device.id}. Unverified hardware capabilities remain labelled honestly until M4.`
+            : 'Changes apply immediately to the simulated device and persist in this browser. Hardware controls stay marked as unverified until M4.'}
         </p>
       </header>
 
@@ -196,17 +213,26 @@ export function SettingsPage() {
         </div>
 
         <div className="settings-column">
-          <section className="card settings-card" aria-label="Simulated storage">
+          <section
+            className="card settings-card"
+            aria-label={isDevice ? 'Device storage' : 'Simulated storage'}
+          >
             <SettingsCardHead
               icon="hardDrive"
-              title="Simulated storage"
-              description="Provisional media budget for the 4 MB flash assumption."
+              title={isDevice ? 'Device storage' : 'Simulated storage'}
+              description={
+                isDevice
+                  ? 'LittleFS media capacity reported by the connected VLUU device.'
+                  : 'Provisional media budget for the 4 MB flash assumption.'
+              }
             />
 
             <div className="storage-head">
               <div>
                 <p className="storage-head__value">{formatMegabytes(used)}</p>
-                <p className="storage-head__sub">of {formatMegabytes(total)} simulated budget</p>
+                <p className="storage-head__sub">
+                  of {formatMegabytes(total)} {isDevice ? 'media budget' : 'simulated budget'}
+                </p>
               </div>
               <span className="chip chip--mono">{usedPct}% used</span>
             </div>
@@ -214,7 +240,7 @@ export function SettingsPage() {
             <div
               className="progress progress--lg"
               role="progressbar"
-              aria-label="Simulated storage used"
+              aria-label={isDevice ? 'Device storage used' : 'Simulated storage used'}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={usedPct}
@@ -244,8 +270,11 @@ export function SettingsPage() {
             <div className="settings-card__note">
               <Icon name="info" size={15} />
               <p>
-                Simulator policy, not a measurement. The final LittleFS budget is confirmed after the
-                firmware binary is measured in M3.
+                {isDevice
+                  ? device.storage.fsTotalBytes
+                    ? `LittleFS partition: ${formatMegabytes(device.storage.fsTotalBytes)} total (${formatBytes(device.storage.webAssetsBytes ?? 0)} Studio assets).`
+                    : 'Media budget is capped against mounted LittleFS capacity.'
+                  : 'Simulator policy, not a measurement. The final LittleFS budget is confirmed after the firmware binary is measured in M3.'}
               </p>
             </div>
           </section>
@@ -261,22 +290,28 @@ export function SettingsPage() {
               <div className="kv-row">
                 <dt>Transport</dt>
                 <dd>
-                  <span>Simulator · browser-local</span>
+                  <span>{isDevice ? 'Device AP · local HTTP' : 'Simulator · browser-local'}</span>
                   <span className="chip chip--accent chip--mono">
                     <span className="status-dot" aria-hidden="true" />
-                    Simulated
+                    {isDevice ? 'Connected' : 'Simulated'}
                   </span>
                 </dd>
               </div>
               <div className="kv-row">
                 <dt>Hardware</dt>
                 <dd>
-                  <span>Not connected</span>
-                  <span className="chip chip--mono">M4</span>
+                  <span>
+                    {isDevice
+                      ? caps?.gpioMapVerified
+                        ? 'ESP32-S3 verified'
+                        : 'ESP32-S3 (provisional pins)'
+                      : 'Not connected'}
+                  </span>
+                  <span className="chip chip--mono">{isDevice ? 'M3' : 'M4'}</span>
                 </dd>
               </div>
               <div className="kv-row">
-                <dt>Virtual AP name</dt>
+                <dt>{isDevice ? 'AP SSID' : 'Virtual AP name'}</dt>
                 <dd className="mono">{device.ssid}</dd>
               </div>
               <div className="kv-row">
@@ -285,38 +320,62 @@ export function SettingsPage() {
               </div>
               <div className="kv-row">
                 <dt>Firmware</dt>
-                <dd className="mono">{device.firmwareVersion} · not flashed</dd>
+                <dd className="mono">
+                  {isDevice ? `v${device.firmwareVersion}` : `${device.firmwareVersion} · not flashed`}
+                </dd>
               </div>
+              {isDevice && (
+                <>
+                  <div className="kv-row">
+                    <dt>Backlight PWM</dt>
+                    <dd>{caps?.backlightPwmVerified ? 'Verified' : 'Unverified (gated until M4)'}</dd>
+                  </div>
+                  <div className="kv-row">
+                    <dt>Battery monitor</dt>
+                    <dd>Not reported (unverified)</dd>
+                  </div>
+                </>
+              )}
             </dl>
 
             <div className="settings-card__note">
               <Icon name="wifi" size={15} />
               <p>
-                Real-device Wi-Fi transport is reserved for M3. On hardware, the AP will be off by
-                default and enabled only for a bounded Studio session. Nothing on this page talks to
-                hardware.
+                {isDevice
+                  ? 'Local WPA2 AP has no internet routing. Hold Button 2 on VLUU to turn Wi-Fi off and conserve battery when finished.'
+                  : 'Real-device Wi-Fi transport is reserved for M3. On hardware, the AP will be off by default and enabled only for a bounded Studio session. Nothing on this page talks to hardware.'}
               </p>
             </div>
           </section>
 
-          <section className="card settings-card settings-card--danger" aria-label="Simulator data">
+          <section
+            className="card settings-card settings-card--danger"
+            aria-label={isDevice ? 'Factory reset' : 'Simulator data'}
+          >
             <SettingsCardHead
               icon="refresh"
-              title="Simulator data"
-              description="Restore the demo library and default settings."
+              title={isDevice ? 'Factory reset' : 'Simulator data'}
+              description={
+                isDevice
+                  ? 'Erase stored media on LittleFS and reset NVS settings.'
+                  : 'Restore the demo library and default settings.'
+              }
             />
             <p className="setting-desc">
-              Reset removes uploaded media, edits, playback order, selection and settings stored in
-              this browser, then restores the five original demo items. Your files on disk are never
-              touched.
+              {isDevice
+                ? `Factory reset permanently deletes all media stored on ${device.id} and restores default display and playback settings. Explicit confirmation is required.`
+                : 'Reset removes uploaded media, edits, playback order, selection and settings stored in this browser, then restores the five original demo items. Your files on disk are never touched.'}
             </p>
             <button
               type="button"
               className="btn btn--danger btn--block"
-              onClick={() => setResetOpen(true)}
+              onClick={() => {
+                setResetConfirmText('');
+                setResetOpen(true);
+              }}
             >
               <Icon name="refresh" size={16} />
-              Reset simulator
+              {isDevice ? 'Factory reset device' : 'Reset simulator'}
             </button>
           </section>
         </div>
@@ -324,22 +383,47 @@ export function SettingsPage() {
 
       <ConfirmDialog
         open={resetOpen}
-        title="Reset simulator data?"
+        title={isDevice ? 'Factory reset VLUU device?' : 'Reset simulator data?'}
         description={
-          <>
-            <p>
-              This clears the simulator library, edits, playback order, selection and settings stored
-              in this browser, then restores the five demo items and default settings.
-            </p>
-            <p>This can&apos;t be undone.</p>
-          </>
+          isDevice ? (
+            <>
+              <p>
+                This permanently erases all media files from LittleFS and resets NVS settings on{' '}
+                <strong>{device.id}</strong>.
+              </p>
+              <p>
+                Type <code className="mono">{FACTORY_RESET_TOKEN}</code> below to confirm:
+              </p>
+              <input
+                type="text"
+                className="input input--sm"
+                value={resetConfirmText}
+                onChange={(event) => setResetConfirmText(event.target.value)}
+                placeholder={FACTORY_RESET_TOKEN}
+                aria-label="Factory reset confirmation token"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </>
+          ) : (
+            <>
+              <p>
+                This clears the simulator library, edits, playback order, selection and settings stored
+                in this browser, then restores the five demo items and default settings.
+              </p>
+              <p>This can&apos;t be undone.</p>
+            </>
+          )
         }
-        confirmLabel="Reset simulator"
+        confirmLabel={isDevice ? 'Factory reset' : 'Reset simulator'}
         tone="danger"
         icon="refresh"
         busy={resetting}
         onClose={() => {
-          if (!resetting) setResetOpen(false);
+          if (!resetting) {
+            setResetOpen(false);
+            setResetConfirmText('');
+          }
         }}
         onConfirm={() => void handleReset()}
       />

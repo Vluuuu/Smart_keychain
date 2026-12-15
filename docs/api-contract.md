@@ -1,19 +1,20 @@
-# VLUU Firmware ↔ Studio API Contract (v1, draft)
+# VLUU Firmware ↔ Studio API Contract (v1)
 
-Status: **contract defined in M0; not implemented in firmware until M3.** Studio's `HttpGateway` implements the client side of this document but is not bound in M1. The simulator (`SimulatorGateway`) is the only active transport in M1.
+Status: **implemented in M3 firmware (`firmware/src/net/http_server.cpp`) and Studio (`studio/src/transport/http/httpGateway.ts`), validated against the host-side HTTP mock server and ESP32-S3 compile; physical hardware verification pending M4.** Simulator mode (`SimulatorGateway`) remains active by default for browser-only use without hardware.
 
 ## 1. Transport & conventions
 
 - **Base URL:** `http://192.168.4.1/api/v1` while the device AP is active.
-- **AP SSID:** `VLUU-XXXX` (four hex characters, unique per device; printed/matched to the enclosure).
-- **Address:** `192.168.4.1` is the device's AP gateway address. The AP must not provide internet routing.
+- **AP SSID:** `VLUU-XXXX` (four uppercase hex characters derived from the ESP32-S3 SoftAP MAC address).
+- **AP security:** WPA2-PSK (`WIFI_AUTH_WPA2_PSK`, configurable 8–63 char password persisted in NVS; default build value `vluu-setup`, overridable via build flags). AP is **off by default at boot** and toggled on demand via Button 2 long press, with a 15-minute inactivity auto-shutdown.
+- **Address:** `192.168.4.1` is the device's AP gateway address. The AP does not provide internet routing.
 - **Encoding:** JSON bodies are UTF-8 with `Content-Type: application/json; charset=utf-8`. Binary content uses `image/jpeg`, `image/png`, or `image/gif`.
-- **CORS:** Studio is served by the device itself in production, so requests are same-origin and no CORS headers are required. Local Vite development does not connect to hardware in M1.
-- **Caching:** all API responses set `Cache-Control: no-store`. No ETags in v1.
+- **Cross-origin / DNS-rebinding protection:** Studio is served by the device itself at `http://192.168.4.1`, so requests are same-origin and no permissive CORS (`Access-Control-Allow-Origin: *`) is emitted. Firmware validates `Host`, `Origin`, and `Sec-Fetch-Site` headers and rejects mismatched hosts or cross-origin/cross-site requests with `403 forbidden`.
+- **Caching:** all API responses set `Cache-Control: no-store`. Static Studio assets under `/assets/*` use `Cache-Control: public, max-age=31536000, immutable` with pre-compressed `Content-Encoding: gzip`; `index.html` uses `Cache-Control: no-cache`.
 - **JSON body limit:** 4 KiB. Larger JSON bodies → `413 payload_too_large`.
-- **Timeouts (Studio client policy):** 5 s for control requests, 15 s for binary content. Safe `GET` requests may be retried once; mutations (`POST`/`PUT`/`PATCH`/`DELETE`) are never auto-retried.
+- **Timeouts (Studio client policy):** 5 s for control requests, 15 s for binary content. Safe `GET` requests retry once on transient network/503 failure; mutations (`POST`/`PUT`/`PATCH`/`DELETE`) are never auto-retried.
 - **Concurrency:** one content write (`POST /media`, `PUT /media/{id}/content`) at a time. A second concurrent write → `409 busy`.
-- **Timestamps:** `createdAt` / `updatedAt` are integer milliseconds. The device has no guaranteed wall clock; values may be uptime-based or epoch-based depending on firmware. Clients must treat them as opaque ordering hints, not absolute time.
+- **Timestamps:** `createdAt` / `updatedAt` are integer milliseconds. The device has no guaranteed wall clock; values are uptime-based (`millis()`) on ESP32. Clients must treat them as opaque ordering hints, not absolute time.
 
 ### Error shape
 
@@ -25,11 +26,12 @@ Every non-2xx JSON response:
 
 | HTTP | `error.code` | Meaning |
 | --- | --- | --- |
-| 400 | `bad_request` | Malformed JSON, missing/invalid query parameter |
+| 400 | `bad_request` | Malformed JSON, missing/invalid query parameter, or missing confirmation token |
 | 400 | `invalid_media` | Bytes do not match a supported image/GIF or fail decode/structure checks |
 | 400 | `invalid_name` | Name empty after trimming or longer than 40 characters |
 | 400 | `invalid_order` | Order array is not an exact permutation of stored ids |
 | 400 | `invalid_settings` | Unknown field or value outside the allowed set |
+| 403 | `forbidden` | Cross-origin, cross-site, or mismatched `Host` header blocked |
 | 404 | `not_found` | Unknown media id or route |
 | 405 | `method_not_allowed` | Unsupported method for a known route |
 | 409 | `library_full` | 24-item limit reached |
@@ -38,24 +40,24 @@ Every non-2xx JSON response:
 | 413 | `payload_too_large` | Binary or JSON body exceeds its limit |
 | 415 | `unsupported_media_type` | `Content-Type` is not JPEG, PNG or GIF |
 | 500 | `storage_error` | LittleFS/NVS write or read failure |
-| 503 | `unavailable` | Subsystem temporarily unavailable (e.g. low power transition) |
+| 503 | `unavailable` | Subsystem temporarily unavailable (e.g. memory/low-power transition) |
 
 Unknown routes return `404 not_found`. Unsupported methods on known routes return `405 method_not_allowed`.
 
-## 2. Limits (v1 defaults, provisional)
+## 2. Limits (M3 reconciled with 4 MiB flash layout)
 
 | Limit | Value | Source of truth |
 | --- | --- | --- |
-| Display | 240 × 240 px | Fixed product requirement |
-| Max media items | 24 | `MAX_MEDIA_ITEMS` |
-| Max per-file bytes | 524 288 (512 KiB) | `MAX_FILE_BYTES` |
-| Media storage budget | 2 097 152 bytes (2.0 MiB) in simulator | `MAX_TOTAL_BYTES`; firmware budget must match final partition table in M3 |
-| Name length | 1–40 characters after trim | `MAX_NAME_LENGTH` |
-| Brightness | Integer 20–100 (%) | Provisional; backlight hardware validation in M4 |
+| Display | 240 × 240 px | Fixed product requirement (`VLUU_DISPLAY_WIDTH/HEIGHT`) |
+| Max media items | 24 | `VLUU_MAX_MEDIA_ITEMS` / `MAX_MEDIA_ITEMS` |
+| Max per-file bytes | 524 288 (512 KiB) | `VLUU_MAX_FILE_BYTES` / `MAX_FILE_BYTES` |
+| Media storage budget | 2 097 152 bytes (2.00 MiB) configured, dynamically capped to mounted LittleFS usable space | `VLUU_MEDIA_BUDGET_BYTES` / `MAX_TOTAL_BYTES` (2.625 MiB LittleFS − 208 KiB `/www` Studio − metadata/reserve) |
+| Name length | 1–40 characters after trim | `VLUU_MAX_NAME_LENGTH` / `MAX_NAME_LENGTH` |
+| Brightness | Integer 20–100 (%) | Stored in NVS; hardware PWM gated by `VLUU_BACKLIGHT_PWM_VERIFIED` until M4 |
 | Sleep timeout | `0` (never), `15`, `30`, `60`, `300` seconds | `SLEEP_OPTIONS` |
 | Slideshow interval | `3`, `5`, `10`, `30` seconds | `SLIDESHOW_OPTIONS` |
 
-The simulator's 2.0 MiB budget is deliberately conservative versus the draft 4 MB partition table (≈ 2.6 MiB LittleFS). M3 replaces the budget with the measured value in both firmware and `studio/src/domain/constants.ts`.
+Firmware dynamically caps the configured 2.00 MiB budget against `LittleFS.totalBytes() - webAssetsBytes - VLUU_FS_RESERVE_BYTES` on boot so actual available capacity is always reported honestly once hardware is mounted.
 
 ## 3. Resource schemas
 
@@ -102,11 +104,31 @@ The simulator's 2.0 MiB budget is deliberately conservative versus the draft 4 M
   "firmwareVersion": "0.3.0",
   "apiVersion": "v1",
   "display": { "width": 240, "height": 240 },
-  "storage": { "totalBytes": 2097152, "usedBytes": 340848, "maxItems": 24 }
+  "storage": {
+    "totalBytes": 2097152,
+    "usedBytes": 340848,
+    "maxItems": 24,
+    "fsTotalBytes": 2752512,
+    "fsUsedBytes": 553853,
+    "webAssetsBytes": 213005
+  },
+  "capabilities": {
+    "gpioMapVerified": false,
+    "backlightPwmVerified": false,
+    "batteryMonitorVerified": false,
+    "chargerVerified": false,
+    "psramAvailable": true,
+    "psramBytes": 2097152,
+    "flashBytes": 4194304,
+    "displayInitialized": true,
+    "storageMounted": true,
+    "wifiOnDemand": true,
+    "factoryResetSupported": true
+  }
 }
 ```
 
-`storage.usedBytes` is the sum of stored media `size` values. Studio adds `transport: "device"` and derives `targetAddress` from the gateway base URL; those are not wire fields.
+`storage.usedBytes` is the sum of stored media `size` values. `capabilities` explicitly reports hardware verification gates and boot-probed flash/PSRAM capacity; battery percentage and charging state are **never** fabricated. Studio adds `transport: "device"` and derives `targetAddress` from the gateway base URL; those are not wire fields.
 
 ### 3.3 `SettingsJson`
 
@@ -127,8 +149,16 @@ All fields are required in responses. `PATCH /settings` accepts any non-empty su
 {
   "device": { "...": "DeviceJson" },
   "settings": { "...": "SettingsJson" },
-  "activeId": "demo-orbit-loop",
-  "items": [ { "...": "MediaJson" } ]
+  "activeId": "m_000001",
+  "items": [ { "...": "MediaJson" } ],
+  "playback": {
+    "asleep": false,
+    "paused": false,
+    "slideshowActive": false,
+    "currentGifFrame": 4,
+    "currentGifLoop": 0,
+    "gifFinished": false
+  }
 }
 ```
 
@@ -144,12 +174,38 @@ All fields are required in responses. `PATCH /settings` accepts any non-empty su
 No auth, no state change. Used to confirm the AP/HTTP server is reachable.
 
 ```json
-{ "ok": true, "uptimeMs": 123456 }
+{ "ok": true, "uptimeMs": 123456, "wifiActive": true, "storageMounted": true }
 ```
 
 ### `GET /api/v1/state`
 
 Returns `200` + `StateJson`. This is the single source of truth for Studio's snapshot.
+
+### `GET /api/v1/storage`
+
+Returns `200` + the `device.storage` object (`totalBytes`, `usedBytes`, `maxItems`, `fsTotalBytes`, `fsUsedBytes`, `webAssetsBytes`).
+
+### `GET /api/v1/media`
+
+Returns `200` + `{ "activeId": string | null, "items": MediaJson[] }`.
+
+### `GET /api/v1/settings`
+
+Returns `200` + `SettingsJson`.
+
+### `GET /api/v1/playback` and `POST /api/v1/playback`
+
+`GET` returns `200` + `playback` state object. `POST` accepts `{ "action": "play" | "pause" | "toggle_pause" | "next" | "prev" | "wake" | "sleep" }` and returns `200` + `{ "activeId": string | null, "playback": { ... } }`.
+
+### `POST /api/v1/factory-reset`
+
+Clears all stored media files in `/media`, resets `/meta/index.json`, and restores default NVS settings (never deletes embedded Studio `/www` assets). Requires explicit confirmation body:
+
+```json
+{ "confirm": "RESET-VLUU" }
+```
+
+Missing or incorrect token returns `400 bad_request`. Success returns `200` + `{ "ok": true, "reset": true }`.
 
 ### `GET /api/v1/media/{id}/content`
 
@@ -259,9 +315,12 @@ These behaviours are design intent; none is implemented or verified yet.
 | `reorderMedia(ids)` | `PUT /media/order` JSON, then refresh |
 | `setActiveMedia(id)` | `PUT /active` JSON, then refresh |
 | `updateSettings(patch)` | `PATCH /settings` JSON, then refresh |
-| `reset()` | Not available over the API → `GatewayError('unsupported')` |
+| `controlPlayback(action)` | `POST /playback` JSON, then refresh |
+| `factoryReset(confirm)` | `POST /factory-reset` JSON with explicit token, clear blob cache, then refresh |
+| `checkHealth()` | `GET /health` |
+| `reset()` | Simulator-only operation → `GatewayError('unsupported')` |
 
-`HttpGateway` performs a full state refresh after every mutation in v1 (≤ 24 items on a local AP). Incremental responses can replace this later without changing the gateway interface.
+`HttpGateway` caches downloaded media blobs by `(id, size, updatedAt, kind)` across refreshes so metadata/settings mutations do not re-download unchanged media over the ESP32 AP, and reports upload progress via `XMLHttpRequest` when requested.
 
 ## 7. Versioning
 

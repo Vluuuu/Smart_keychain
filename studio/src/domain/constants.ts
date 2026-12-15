@@ -32,8 +32,9 @@ export const MAX_BRIGHTNESS = 100;
 
 export const TARGET_AP_ADDRESS = '192.168.4.1';
 export const AP_PREFIX = 'VLUU-';
+export const FACTORY_RESET_TOKEN = 'RESET-VLUU';
 export const FIRMWARE_VERSION = '0.1.0-sim';
-export const STUDIO_VERSION = '0.1.0';
+export const STUDIO_VERSION = '0.3.0';
 
 export const MEDIA_KINDS: readonly MediaKind[] = ['jpeg', 'png', 'gif'];
 

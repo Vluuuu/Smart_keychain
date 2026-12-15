@@ -1,5 +1,6 @@
 import type { AppRoute } from '../app/routing';
 import { ROUTE_META } from '../app/routing';
+import { useStudio } from '../app/StudioContext';
 import { Brand } from './Brand';
 import { Icon } from './Icon';
 
@@ -18,6 +19,8 @@ export function Topbar({
   onOpenDevice,
   onAddMedia,
 }: TopbarProps) {
+  const { snapshot } = useStudio();
+  const isDevice = snapshot.device.transport === 'device';
   const meta = ROUTE_META.find((item) => item.name === route.name);
 
   return (
@@ -37,10 +40,19 @@ export function Topbar({
       </div>
 
       <div className="topbar__actions">
-        <span className="conn-pill" title="Connected to the browser-local simulator">
+        <span
+          className="conn-pill"
+          title={
+            isDevice
+              ? `Connected to ${snapshot.device.ssid} (${snapshot.device.targetAddress})`
+              : 'Connected to the browser-local simulator'
+          }
+        >
           <span className="conn-pill__dot" aria-hidden="true" />
-          <span>Simulator</span>
-          <span className="conn-pill__sub">· local</span>
+          <span>{isDevice ? snapshot.device.ssid : 'Simulator'}</span>
+          <span className="conn-pill__sub">
+            {isDevice ? `· ${snapshot.device.targetAddress}` : '· local'}
+          </span>
         </span>
 
         {showDeviceButton && (

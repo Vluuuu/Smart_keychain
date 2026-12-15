@@ -13,6 +13,7 @@ interface SidebarProps {
 export function Sidebar({ route }: SidebarProps) {
   const { snapshot } = useStudio();
   const { media, device } = snapshot;
+  const isDevice = device.transport === 'device';
   const pct = percent(device.storage.usedBytes, device.storage.totalBytes);
 
   return (
@@ -49,19 +50,19 @@ export function Sidebar({ route }: SidebarProps) {
 
       <div className="sidebar__spacer" />
 
-      <div className="side-device" aria-label="Simulated device summary">
+      <div className="side-device" aria-label={isDevice ? 'Device summary' : 'Simulated device summary'}>
         <div className="side-device__head">
-          <span className="eyebrow">Virtual device</span>
+          <span className="eyebrow">{isDevice ? 'VLUU device' : 'Virtual device'}</span>
           <span className="chip chip--accent chip--mono">
             <span className="status-dot" aria-hidden="true" />
-            Sim
+            {isDevice ? 'AP' : 'Sim'}
           </span>
         </div>
         <p className="side-device__id mono">{device.id}</p>
         <div
           className="progress progress--thin"
           role="progressbar"
-          aria-label="Simulated storage used"
+          aria-label={isDevice ? 'Device storage used' : 'Simulated storage used'}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct}
@@ -75,14 +76,14 @@ export function Sidebar({ route }: SidebarProps) {
           <span>{pct}%</span>
         </div>
         <p className="side-device__note">
-          <Icon name="info" size={13} />
-          Hardware not connected
+          <Icon name={isDevice ? 'wifi' : 'info'} size={13} />
+          {isDevice ? `Local AP · ${device.targetAddress}` : 'Hardware not connected'}
         </p>
       </div>
 
       <footer className="sidebar__foot">
         <span>Studio v{STUDIO_VERSION}</span>
-        <span className="mono">M1 · Simulator</span>
+        <span className="mono">{isDevice ? `FW ${device.firmwareVersion}` : 'M1 · Simulator'}</span>
       </footer>
     </aside>
   );

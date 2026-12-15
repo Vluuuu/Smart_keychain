@@ -20,18 +20,18 @@ Status: **unverified**. Hardware has not arrived. Nothing in this document is a 
 | Enclosure | Custom PETG, dovetail snap-lock head | Not built | Tolerances, snap fatigue, wall thickness, button travel, lanyard clearance and later IPX4 sealing are unresolved. |
 | Wiring | Direct point-to-point soldered | Not built | No carrier board; strain relief and serviceability are risks. |
 
-## 2. Pin mapping
+## 2. Pin mapping (PROVISIONAL — UNVERIFIED until M4)
 
-No pin mapping is approved. The table below is intentionally blank; M4 fills it only after tracing the actual board.
+No pin mapping is physically approved yet. M3 introduces configurable **provisional** defaults in `firmware/include/board_config.h` (all guarded by `VLUU_GPIO_MAP_VERIFIED = 0`) so firmware can compile for ESP32-S3; M4 verifies or remaps every line after tracing the physical board.
 
-| Function | Assigned GPIO | Verified on hardware? | Notes |
+| Function | Provisional GPIO (M3) | Verified on hardware? | Notes |
 | --- | --- | --- | --- |
-| TFT SCK / MOSI / CS / DC / RST | TBD | No | Check board silkscreen and continuity. |
-| TFT backlight | TBD | No | Confirm transistor/driver and current first. |
-| Button A (previous) | TBD | No | Avoid strapping pins unless pull state is validated. |
-| Button B (next) | TBD | No | As above. |
-| Battery sense (if fitted) | TBD | No | Only if a divider and ADC-safe voltage are confirmed. |
-| Switch sense (if used) | TBD | No | Or switch may be purely in the power path. |
+| TFT SCK / MOSI / CS / DC / RST | `GPIO12 / 11 / 10 / 9 / 8` | **No** | SPI2/FSPI provisional pins; check silkscreen & whether panel exposes CS (`-1` if omitted). |
+| TFT backlight (`BL`) | `GPIO7` | **No** | PWM drive gated OFF (`VLUU_BACKLIGHT_PWM_VERIFIED = 0`) until M4 confirms driver & current. |
+| Button 1 (Prev / Brightness / Sleep) | `GPIO1` (`RTC_IO1`) | **No** | Active-low with pull-up; RTC-capable for future deep-sleep wake. |
+| Button 2 (Next / Play-Pause / Wi-Fi) | `GPIO2` (`RTC_IO2`) | **No** | Active-low with pull-up; RTC-capable for future deep-sleep wake. |
+| Battery sense (if fitted) | `-1` (unassigned) | **No** | `VLUU_BATTERY_MONITOR_VERIFIED = 0`; firmware never fabricates battery %. |
+| Switch sense (`SS12D00`, if used) | `-1` (unassigned) | **No** | `VLUU_SWITCH_SENSE_VERIFIED = 0`; power path vs EN sense decided in M4. |
 
 ESP32-S3 constraints to respect during pin selection (verify against the actual module datasheet): GPIO0/3/45/46 are strapping pins; GPIO19/20 are native USB D−/D+; GPIO26–32 are typically tied to SPI flash/PSRAM on integrated modules; GPIO33–37 may be unavailable on octal PSRAM parts. Do not finalise a mapping from this list alone.
 

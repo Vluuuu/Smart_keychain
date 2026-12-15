@@ -37,6 +37,8 @@ export function OverviewPage({
 }: OverviewPageProps) {
   const { snapshot, actions } = useStudio();
   const { media, activeId, settings, device } = snapshot;
+  const isDevice = device.transport === 'device';
+  const caps = device.capabilities;
 
   const active = media.find((item) => item.id === activeId) ?? media[0] ?? null;
   const counts = {
@@ -50,39 +52,77 @@ export function OverviewPage({
   const slideshowOn = settings.slideshowEnabled && media.length >= 2;
   const recent = media.slice(0, 4);
 
-  const statusRows: StatusRow[] = [
-    {
-      icon: 'layers',
-      label: 'Transport',
-      value: 'Simulator · browser-local storage',
-      tag: 'Active',
-      tone: 'accent',
-    },
-    {
-      icon: 'monitor',
-      label: 'Display target',
-      value: '240 × 240 · ST7789VW (unverified)',
-      tag: 'Spec',
-    },
-    {
-      icon: 'device',
-      label: 'Firmware',
-      value: `${device.firmwareVersion} · not flashed`,
-      tag: 'M3',
-    },
-    {
-      icon: 'wifi',
-      label: 'Wi-Fi AP',
-      value: `${device.ssid} → ${device.targetAddress}`,
-      tag: 'Off',
-    },
-    {
-      icon: 'hardDrive',
-      label: 'Hardware',
-      value: 'Not connected',
-      tag: 'M4',
-    },
-  ];
+  const statusRows: StatusRow[] = isDevice
+    ? [
+        {
+          icon: 'wifi',
+          label: 'Transport',
+          value: `Local AP · ${device.ssid} (${device.targetAddress})`,
+          tag: 'Connected',
+          tone: 'accent',
+        },
+        {
+          icon: 'device',
+          label: 'Firmware',
+          value: `v${device.firmwareVersion} · API v1`,
+          tag: 'M3',
+        },
+        {
+          icon: 'monitor',
+          label: 'Display & backlight',
+          value: caps?.backlightPwmVerified
+            ? '240 × 240 ST7789VW · PWM verified'
+            : '240 × 240 ST7789VW · backlight PWM unverified',
+          tag: caps?.displayInitialized ? 'Ready' : 'Pending',
+        },
+        {
+          icon: 'hardDrive',
+          label: 'Memory',
+          value: caps
+            ? `${caps.psramAvailable ? `PSRAM ${formatMegabytes(caps.psramBytes)}` : 'No PSRAM'} · Flash ${formatMegabytes(caps.flashBytes)}`
+            : 'Reported at boot',
+          tag: caps?.psramAvailable ? 'PSRAM' : 'RAM',
+        },
+        {
+          icon: 'info',
+          label: 'Battery telemetry',
+          value: 'Not reported (battery sensor unverified in M3)',
+          tag: 'N/A',
+        },
+      ]
+    : [
+        {
+          icon: 'layers',
+          label: 'Transport',
+          value: 'Simulator · browser-local storage',
+          tag: 'Active',
+          tone: 'accent',
+        },
+        {
+          icon: 'monitor',
+          label: 'Display target',
+          value: '240 × 240 · ST7789VW (unverified)',
+          tag: 'Spec',
+        },
+        {
+          icon: 'device',
+          label: 'Firmware',
+          value: `${device.firmwareVersion} · not flashed`,
+          tag: 'M3',
+        },
+        {
+          icon: 'wifi',
+          label: 'Wi-Fi AP',
+          value: `${device.ssid} → ${device.targetAddress}`,
+          tag: 'Off',
+        },
+        {
+          icon: 'hardDrive',
+          label: 'Hardware',
+          value: 'Not connected',
+          tag: 'M4',
+        },
+      ];
 
   const showMedia = (id: string) => {
     onDeviceActivity();
@@ -95,20 +135,32 @@ export function OverviewPage({
         <p className="eyebrow">Overview</p>
         <h1>Your VLUU, at a glance.</h1>
         <p className="page-sub">
-          A local media keychain that plays on its own. This build runs against a simulated device in
-          your browser — no hardware is connected.
+          {isDevice
+            ? `Connected directly to ${device.ssid} at http://${device.targetAddress}. No internet or cloud service is used.`
+            : 'A local media keychain that plays on its own. This build runs against a simulated device in your browser — no hardware is connected.'}
         </p>
       </header>
 
       <div className="callout" role="note">
         <span className="callout__icon" aria-hidden="true">
-          <Icon name="info" size={16} />
+          <Icon name={isDevice ? 'wifi' : 'info'} size={16} />
         </span>
         <p>
-          <strong>Simulator mode.</strong> Media, edits and settings stay in this browser. Real
-          ESP32-S3 transport and firmware arrive in M3.
+          {isDevice ? (
+            <>
+              <strong>Local AP session.</strong> Changes are written directly to LittleFS and NVS on{' '}
+              {device.id}. Hold Button 2 on the device to disable Wi-Fi when finished.
+            </>
+          ) : (
+            <>
+              <strong>Simulator mode.</strong> Media, edits and settings stay in this browser. Real
+              ESP32-S3 transport and firmware arrive in M3.
+            </>
+          )}
         </p>
-        <span className="chip chip--mono callout__chip">Hardware not connected</span>
+        <span className="chip chip--mono callout__chip">
+          {isDevice ? `${device.ssid} · Local` : 'Hardware not connected'}
+        </span>
       </div>
 
       {inlineDevice && <div className="overview-device">{inlineDevice}</div>}
@@ -131,7 +183,7 @@ export function OverviewPage({
 
         <article className="card stat-card">
           <div className="stat-card__top">
-            <span className="eyebrow">Simulated storage</span>
+            <span className="eyebrow">{isDevice ? 'Device storage' : 'Simulated storage'}</span>
             <span className="stat-card__icon" aria-hidden="true">
               <Icon name="hardDrive" size={17} />
             </span>
@@ -140,7 +192,7 @@ export function OverviewPage({
           <div
             className="progress"
             role="progressbar"
-            aria-label="Simulated storage used"
+            aria-label={isDevice ? 'Device storage used' : 'Simulated storage used'}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={usedPct}
@@ -291,7 +343,7 @@ export function OverviewPage({
               <p className="eyebrow">This build</p>
               <h2 className="panel-card__title">System status</h2>
             </div>
-            <span className="chip chip--mono">M1</span>
+            <span className="chip chip--mono">{isDevice ? 'M3' : 'M1'}</span>
           </header>
 
           <ul className="status-list">
@@ -311,7 +363,9 @@ export function OverviewPage({
             ))}
           </ul>
           <p className="panel-card__note">
-            Simulator figures are policy defaults, not measurements. No physical data is reported.
+            {isDevice
+              ? 'Capabilities come directly from firmware. Unverified hardware metrics (such as battery %) are never fabricated.'
+              : 'Simulator figures are policy defaults, not measurements. No physical data is reported.'}
           </p>
         </section>
       </div>
