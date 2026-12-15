@@ -1,6 +1,6 @@
 # VLUU Architecture
 
-Status: M0 + M1 implemented. Firmware is a scaffold only; hardware is not connected.
+Status: M0 + M1 + M2 implemented. Firmware is a scaffold only; hardware is not connected.
 
 ## 1. System context
 
@@ -9,7 +9,9 @@ Status: M0 + M1 implemented. Firmware is a scaffold only; hardware is not connec
 │  VLUU Studio (static SPA, no backend, no CDN)                                   │
 │                                                                                │
 │   UI shell ── pages ── domain rules ── VluuGateway ──┬── SimulatorGateway (M1)  │
-│                                                      │      └─ IndexedDB         │
+│       │                                              │      └─ IndexedDB         │
+│       └── Media Editor (lazy) ── media client ──► Web Worker (M2 media engine)  │
+│                                                  decode · transform · encode    │
 │                                                      └── HttpGateway (M3)       │
 └────────────────────────────────────────────────────────────────────────────────┘
                                                                │ Wi-Fi AP (on demand)
@@ -26,12 +28,13 @@ The device is designed to work standalone. The browser is a maintenance and auth
 
 | Layer | Location | Responsibility |
 | --- | --- | --- |
-| Domain | `studio/src/domain/` | Pure rules: limits, file signature detection, name normalisation, GIF parsing, crop geometry, image export, formatting. No React, no storage, no DOM shell. |
+| Domain | `studio/src/domain/` | Pure rules: limits, file signature detection, name normalisation, GIF parsing, crop geometry, formatting. No React, no storage, no DOM shell. |
+| Media engine | `studio/src/media/` | Browser-side photo/GIF processing: structure probe, timing maths, palette/dither/LZW encode, canvas transform + JPEG/PNG encode, optimisation ladders, pass-through rules, typed errors, Web Worker entry and client (`AbortSignal` cancellation, lazy worker creation). No React, no storage. |
 | Transport contract | `studio/src/transport/types.ts` | `VluuGateway` command interface and typed `GatewayError`. The only surface the UI uses to read or mutate device state. |
 | Simulator transport | `studio/src/transport/simulator/` | In-browser virtual device: state machine, validation, persistence, demo seeding. |
 | Real-device transport | `studio/src/transport/http/` | HTTP implementation of the same gateway against `/api/v1/*`. **Not wired into the app in M1**; reserved for M3. |
-| App/state | `studio/src/app/` | `StudioProvider` bootstraps the gateway, exposes actions, handles errors/toasts, runs slideshow + sleep timers, hash routing, upload staging logic. |
-| Presentation | `studio/src/components/`, `studio/src/pages/` | Shell, device mockup, panels, dialogs, four pages. |
+| App/state | `studio/src/app/` | `StudioProvider` bootstraps the gateway, exposes actions, handles errors/toasts, runs slideshow + sleep timers, hash routing, upload staging + optimisation coordination (`uploadQueue.ts`). |
+| Presentation | `studio/src/components/`, `studio/src/pages/` | Shell, device mockup, panels, dialogs, four pages. The media editor is lazy-loaded (`React.lazy`) so the engine/client modules are not part of the initial route bundle. |
 
 ### Gateway boundary
 
@@ -79,37 +82,76 @@ interface StudioSnapshot {
 
 - **Selected media**: `activeId`. Selecting in the library sets it; deleting the active item selects its successor (or predecessor if it was last).
 - **Slideshow**: while enabled, the provider advances `activeId` every 3/5/10/30 s using the live gateway snapshot, wrapping at the end. It runs only while the Studio tab is open and the virtual screen is awake. This is a simulator convenience; the real device will own playback timing in M3.
-- **GIFs**: the simulator displays GIFs through native `<img>` playback, so the file's own loop count controls looping. Frame timing and loop count are parsed for display and preserved untouched. A per-asset loop override is not offered in M1 because it cannot be honoured without a GIF decoder/encoder (M2).
+- **GIFs**: the simulator displays GIFs through native `<img>` playback, so the file's own loop count controls looping. Frame timing and loop count are parsed for display and preserved untouched. M2's engine can re-encode GIFs (trim, FPS, palette, transparency) while preserving the source loop count; a per-asset loop-count override is still not offered.
 - **Sleep**: the virtual screen sleeps after the configured idle timeout (15 s, 30 s, 1 min, 5 min, or Never). Explicit interactions reset the timer: screen/device keys, panel transport controls, settings changes and slideshow toggles. Automatic slideshow advances do **not** reset the timer, so a slideshow pauses when the screen sleeps. Waking by screen tap or device key does not also trigger navigation.
 - **Physical keys**: the two side keys in the mockup call the same handlers as `←` / `→`. On real hardware the mapping is planned as KEY_PREV / KEY_NEXT, active-low with debounce, pending M4 verification. Long-press behaviour (for example enabling the AP) is not implemented or claimed.
 - **Brightness**: applied as a visual filter on the virtual screen only. Backlight drive is unverified hardware.
 
-### Upload pipeline (preview before upload)
+### Upload pipeline (M2)
 
-1. File picker or OS drop passes `File[]` to the upload dialog — nothing is persisted yet.
-2. Each file is probed: non-empty, ≤ 512 KiB, magic-byte signature (JPEG/PNG/GIF87a/GIF89a), browser decode check, and GIF structural parse (dimensions, frames, duration, loop count).
-3. Valid entries are allocated against remaining simulated storage and item count in list order. Entries that do not fit stay visible with the reason and are excluded from the commit; unchecking an earlier entry can free room for them.
-4. The user can preview animations/thumbnails, edit names, and include/exclude entries.
-5. **Add to library** commits included + allocated entries sequentially through the gateway. The gateway re-validates names, quotas and limits. A summary toast reports added/failed counts.
-6. Invalid files never reach storage. Zero-byte, unsupported, oversized, truncated/corrupt and non-decodable files are covered by tests.
+1. File picker or OS drop passes `File[]` to the upload dialog — nothing is persisted yet; sources stay in tab memory.
+2. Each file is probed in the main thread (`probeMedia`): non-empty, ≤ 20 MiB source limit, magic-byte signature (JPEG/PNG/GIF87a/GIF89a), browser decode, GIF structural parse, dimensions ≤ 4096 px, GIF frames ≤ 1200, and estimated decoded memory ≤ 320 MiB (two source-sized RGBA buffers + one 240 × 240 RGBA frame per output frame).
+3. Valid entries are optimised **sequentially in the media Web Worker** using the Balanced preset and byte-for-byte preservation of compliant sources. Rows show live progress, phase message, cancellation, retry, and — when finished — real output size, compression chip, GIF timing and any trade-off or over-target note.
+4. **Stop optimizing** aborts the active job, terminates the worker and marks active/queued rows as cancelled. A retry starts a fresh worker.
+5. Valid entries are allocated against remaining simulated storage and item count in list order **using their actual optimised output sizes**. Entries that do not fit stay visible with the reason (free vs needed bytes) and are excluded from the commit; unchecking an earlier entry can free room for them.
+6. The user can rename entries, include/exclude them, and inspect the before/after result before confirming.
+7. **Add to library** commits the optimised blobs sequentially through the gateway (`addMedia`). The gateway re-validates names, the 512 KiB per-file limit, quotas and limits. A summary toast reports added/failed counts.
+8. Invalid, corrupt, over-limit or failed files never reach storage. Preview object URLs are revoked when the dialog closes.
 
-### Raster editor
+### Media engine and editor (M2)
 
-- JPG and PNG items can be transformed in-browser: fill or fit square framing, 90° rotation steps, 1–3× zoom, and drag/arrow-key repositioning.
-- Geometry is computed in a 240 × 240 output space (`computeCropGeometry`), so preview and export use identical maths. The preview canvas renders at 720 px for crispness; export renders at exactly 240 × 240.
-- Export re-encodes in the browser: JPEG quality 0.88 on black; PNG preserves transparency. Saving replaces the item's blob and metadata after checking the storage delta. The library item keeps its id, name and position.
-- Animated GIFs are read-only in M1. Frame-accurate transforms, GIF optimisation and adaptive encoding are M2 work.
-- "Optimise" in M1 means a predictable 240 × 240 re-encode with bounded quality. No claim of optimal file size is made.
+**Photo engine (`processPhoto`)**
+
+- Decodes with `createImageBitmap`, draws into a 240 × 240 OffscreenCanvas (DOM canvas fallback) using the shared `computeCropGeometry` maths (fill/fit, 90° rotation, 1–3× zoom, offsets), with smoothing on for **Smooth (photo)** and off for **Pixel art (nearest)**.
+- JPEG uses a real quality ladder (0.40–1.00, 8% steps with auto-tune) until the output is ≤ 512 KiB; PNG uses a real canvas encode, optionally keeping alpha or flattening onto the background colour. Trade-off or failure messages are explicit.
+- Pass-through: a 240 × 240 source ≤ 512 KiB whose requested settings would not change pixels or format is returned byte-for-byte (`passthrough: true`). Any framing, rotation, zoom, format change or flattening forces a re-encode.
+
+**Animated GIF engine (`decodeAndTransformGif` + `encodeGifFrames`)**
+
+- Structure probe via `omggif` (dimensions, frames, delays, loop count, disposal modes, frame rect bounds), delay normalisation (0/1 cs → 100 ms), trimming with proportional clipping of boundary frames, and `planFps` resampling to 5/10/12/15/20 FPS or original timing with total duration preserved (±5 ms).
+- Decode/composite: frames needed by the trim window are composited onto a source-sized RGBA surface applying previous-frame disposal (keep / clear rect / restore snapshot), partial frame rectangles and 1-bit transparency, then transformed per frame into 240 × 240 output RGBA frames.
+- Encode: real per-frame quantisation (`gifenc`), Floyd–Steinberg serpentine dithering or nearest mapping, palette sizes 16–256, per-frame or shared global palette, optional 1-bit transparency (reserved palette slot, disposal 2), source loop count preserved, real LZW output.
+- Pass-through: preservation enabled, default transform, no trim, original timing and transparency kept → original bytes returned untouched. Any explicit edit forces a re-encode.
+- Guardrails: ≤ 1200 frames, ≤ 4096 px source, estimated decoded memory ≤ 320 MiB checked before allocation.
+
+**Smart optimisation**
+
+- Presets: High Quality (JPEG 0.92, 256 colours, per-frame, dither, original timing), Balanced (0.84, 128, per-frame, no dither, original timing), Maximum Storage (0.68, 64, global, no dither, 12 FPS cap with duration preserved).
+- Auto-tune ladder when the base attempt exceeds 512 KiB: dither off → global palette → palette halved 256→16 → FPS 20/15/12/10/5 below the source rate (duration preserved). Each applied step is reported. If no step reaches the target the result is kept, marked target-missed and explained; no silent truncation.
+- Manual mode uses the exact chosen settings (single attempt) and shows the unreachable-target explanation when above 512 KiB.
+
+**Editor UX (`MediaEditor.tsx`, lazy-loaded)**
+
+- Live framing canvas (drag, arrow keys, Shift+arrows) plus **Before / After** panels rendering the original blob and the actual encoded output blob, with **Replay both**, size caption and output statistics (resolutions, sizes, compression, frames, duration, effective FPS, loop, trim, rendering mode, preset, effective settings, processing time/attempts).
+- Controls: presets, auto-tune, keep-compliant-originals, framing, rotate, zoom, rendering mode; GIF trim start/end + reset + readout, FPS, palette size/mode, dither, transparency, background; photo format, quality, transparency, background.
+- Actions: Optimize, Cancel while running, Reset; **Save as new copy** (default, adds a new library item and keeps the original) or **Replace original…** with an inline confirmation (`Confirm replace` / `Keep copy only`). Both go through the gateway, which checks the storage delta atomically and restores the previous blob if persistence fails.
+- Auto-optimisation debounces 300 ms after load or settings changes; manual Optimize re-runs on demand. Save is disabled while running or stale.
+
+**Worker, cancellation and loading**
+
+- `media.worker.ts` is a module worker created lazily on the first job; `client.ts` transfers job bytes, forwards progress, and rejects with `MediaEngineCancelledError` when aborted or when the worker is terminated by `cancelMediaJobs()`.
+- `MediaEditor`, the engine chunk (with `gifenc` + `omggif`) and the surface chunk are lazy Vite chunks; the initial dashboard route does not load them. There is no WASM.
 
 ### Storage model (simulator defaults)
 
 | Limit | Value | Notes |
 | --- | --- | --- |
-| Per file | 512 KiB | Raw uploaded bytes |
+| Per file (device profile) | 512 KiB | Optimised output stored in the simulator library |
 | Media items | 24 | Includes demo media |
 | Total media budget | 2.0 MiB | Provisional simulator figure for a 4 MB flash part; draft partition table gives LittleFS ~2.6 MiB |
 
-These constants live in `studio/src/domain/constants.ts` and must be reconciled with measured firmware binary size and the final partition table in M3.
+M2 separates **source** limits from the device profile:
+
+| Source guardrail | Value | Notes |
+| --- | --- | --- |
+| Source file size | 20 MiB | Rejected at probe with the exact limit |
+| Source dimension | 4096 px | GIF logical screen and raster images |
+| GIF frame count | 1200 | Browser processing limit |
+| Estimated decoded memory | 320 MiB | `w×h×4×2 + frames×240×240×4`; checked before allocation |
+
+All of these live in `studio/src/domain/constants.ts` and must be reconciled with measured firmware binary size and the final partition table in M3.
+
+Production footprint (see `docs/m2-report.md` for the measured table): app code + HTML + CSS + worker is **477.5 KiB raw / 139.7 KiB gzip**, with no WASM; the initial route is ~107.6 KiB gzip excluding fonts and seeded demo media. Against the draft `vluu_4mb.csv` (`app0` 1.25 MiB, `littlefs` 2.625 MiB), keeping Studio as a separate local browser app (current architecture) costs the firmware nothing; a lightweight embedded build or serving the full SPA from LittleFS are documented trade-offs only and are **not** implemented.
 
 ## 3. Firmware architecture (planned, M3)
 
@@ -141,13 +183,19 @@ Design constraints for M3:
 | Gateway abstraction instead of simulator code in components | M3 can bind the HTTP transport without rewriting pages; tests can inject a memory-backed simulator. |
 | Preview-before-upload staging | Matches the required workflow and prevents invalid files from reaching storage or the device. |
 | Hash routing (`#/overview`, `#/library`, `#/editor?media=…`, `#/settings`) | Works when hosted from a device AP without server rewrites; deep-links editor items. |
-| System browser decoding for previews | Keeps M1 small. M2 adds controlled GIF processing. |
-| No PWA/service worker in M1 | The dashboard is served by the device or local dev server; offline caching adds lifecycle complexity without M1 value. |
+| Browser-side media engine in a Web Worker (`gifenc` + `omggif`, exact-pinned) | No server, no WASM, no CDN; decode/encode stays off the main thread; both libraries are MIT, zero-dependency pure JS. Exact pins + ambient types; codec isolated behind `gifCodec.ts` / `palette.ts`. |
+| Lazy editor/engine chunks and lazily created worker | Keeps the initial dashboard payload small (~107.6 KiB gzip) and avoids loading codecs until the user edits or imports media. |
+| Byte-for-byte pass-through for compliant sources | Avoids generation loss and needless re-encoding; explicit edits always force a real re-encode. |
+| Separate source limits (20 MiB / 4096 px / 1200 frames / 320 MiB) vs device profile (512 KiB / 240 × 240) | Oversized media can be processed locally before it ever reaches the device library, while memory allocation stays bounded. |
+| No PWA/service worker | The dashboard is served by the device or local dev server; offline caching adds lifecycle complexity without current value. |
 
 ## 5. Known architectural limitations
 
 - Simulator timers only run while the tab is open and are throttled in background tabs by the browser.
-- GIF editing, GIF re-encoding, and per-asset loop override are deferred to M2.
+- GIF re-encoding rebuilds full frames (no cross-frame delta optimisation), so forcing a re-encode of an already small source can increase its size; compliant sources pass through by default.
+- GIF loop count is preserved but cannot be overridden per asset; rendering-mode changes at 1:1 on a compliant 240 × 240 item still pass through because no resampling occurs.
+- Source guardrails (20 MiB, 4096 px, 1200 frames, 320 MiB estimate) are browser-side policy limits, not ESP32-S3 limits; the memory figure is an estimate.
+- JPEG/PNG output bytes come from the browser canvas encoder and can vary slightly by browser/version.
 - The simulator does not model SPI bandwidth, decoder speed, flash wear, brown-out behaviour, or real power draw.
 - `HttpGateway` follows the draft contract but has not been exercised against firmware.
 - Accessibility has been implemented with semantic controls, focus-visible styles, labelled dialogs and reduced-motion support, but has not been audited with assistive technology.

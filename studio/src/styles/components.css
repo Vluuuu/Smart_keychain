@@ -813,6 +813,14 @@
   border-top-color: currentColor;
 }
 
+.spinner--xs {
+  width: 11px;
+  height: 11px;
+  border-width: 1.5px;
+  border-color: rgba(255, 255, 255, 0.16);
+  border-top-color: var(--accent);
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

@@ -1,0 +1,2128 @@
+{
+  "generatedAt": "2026-12-15T07:41:11.201Z",
+  "environment": {
+    "browser": "Chrome (Playwright channel=chrome, headless)",
+    "worker": "module Web Worker (src/media/media.worker.ts)",
+    "note": "Timings are wall-clock in this environment and vary by machine. emerald-doom-synthetic.gif is an original synthetic stand-in for the owner’s 240×240/48f/3s benchmark profile, not the owner’s media."
+  },
+  "rows": [
+    {
+      "id": "emerald-synthetic-passthrough",
+      "file": "emerald-doom-synthetic.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 107883,
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 107883,
+        "mimeType": "image/gif",
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0,
+        "effectiveFps": 16,
+        "trimmed": false
+      },
+      "passthrough": true,
+      "compressionRatio": 0,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [
+        "Already within the 240 × 240 / 512 KB device profile — original bytes preserved."
+      ],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 16,
+        "trimStartMs": 0,
+        "trimEndMs": 3000,
+        "preserveTransparency": true
+      },
+      "attempts": 0,
+      "engineMs": 0,
+      "wallMs": 76,
+      "verify": {
+        "valid": true,
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "emerald-synthetic-reencode",
+      "file": "emerald-doom-synthetic.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 107883,
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 115591,
+        "mimeType": "image/gif",
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0,
+        "effectiveFps": 16,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.0714,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 16,
+        "trimStartMs": 0,
+        "trimEndMs": 3000,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 221,
+      "wallMs": 225,
+      "verify": {
+        "valid": true,
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "emerald-synthetic-high-reencode",
+      "file": "emerald-doom-synthetic.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 107883,
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 115591,
+        "mimeType": "image/gif",
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0,
+        "effectiveFps": 16,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.0714,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 256,
+        "paletteMode": "per-frame",
+        "dither": true,
+        "targetFps": 0,
+        "effectiveFps": 16,
+        "trimStartMs": 0,
+        "trimEndMs": 3000,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 313,
+      "wallMs": 316,
+      "verify": {
+        "valid": true,
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "emerald-synthetic-maxstorage",
+      "file": "emerald-doom-synthetic.gif",
+      "kind": "gif",
+      "preset": "max-storage",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 107883,
+        "frames": 48,
+        "durationMs": 3000,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 84998,
+        "mimeType": "image/gif",
+        "frames": 36,
+        "durationMs": 3000,
+        "loopCount": 0,
+        "effectiveFps": 12,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": 0.2121,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 64,
+        "paletteMode": "global",
+        "dither": false,
+        "targetFps": 12,
+        "effectiveFps": 12,
+        "trimStartMs": 0,
+        "trimEndMs": 3000,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 74,
+      "wallMs": 78,
+      "verify": {
+        "valid": true,
+        "frames": 36,
+        "durationMs": 3000,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "large-1080-gif-balanced",
+      "file": "large-1080.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 1080,
+        "height": 1080,
+        "size": 949197,
+        "frames": 24,
+        "durationMs": 1440,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 246605,
+        "mimeType": "image/gif",
+        "frames": 24,
+        "durationMs": 1440,
+        "loopCount": 0,
+        "effectiveFps": 16.666666666666668,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": 0.7402,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 16.666666666666668,
+        "trimStartMs": 0,
+        "trimEndMs": 1440,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 492,
+      "wallMs": 502,
+      "verify": {
+        "valid": true,
+        "frames": 24,
+        "durationMs": 1440,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "large-1080-gif-high",
+      "file": "large-1080.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 1080,
+        "height": 1080,
+        "size": 949197,
+        "frames": 24,
+        "durationMs": 1440,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 410775,
+        "mimeType": "image/gif",
+        "frames": 24,
+        "durationMs": 1440,
+        "loopCount": 0,
+        "effectiveFps": 16.666666666666668,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": 0.5672,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 256,
+        "paletteMode": "per-frame",
+        "dither": true,
+        "targetFps": 0,
+        "effectiveFps": 16.666666666666668,
+        "trimStartMs": 0,
+        "trimEndMs": 1440,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 665,
+      "wallMs": 670,
+      "verify": {
+        "valid": true,
+        "frames": 24,
+        "durationMs": 1440,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "noisy-240-over512-balanced",
+      "file": "noisy-240-over512.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 942591,
+        "frames": 16,
+        "durationMs": 1280,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 456087,
+        "mimeType": "image/gif",
+        "frames": 13,
+        "durationMs": 1280,
+        "loopCount": 0,
+        "effectiveFps": 10.15625,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": 0.5161,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [
+        "Palette reduced 128 → 16 colours.",
+        "Switched from per-frame palettes to one shared global palette.",
+        "Frame rate reduced original 12.5 FPS → 10 FPS (total duration preserved)."
+      ],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 16,
+        "paletteMode": "global",
+        "dither": false,
+        "targetFps": 10,
+        "effectiveFps": 10.15625,
+        "trimStartMs": 0,
+        "trimEndMs": 1280,
+        "preserveTransparency": true
+      },
+      "attempts": 6,
+      "engineMs": 236,
+      "wallMs": 244,
+      "verify": {
+        "valid": true,
+        "frames": 13,
+        "durationMs": 1280,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "noisy-240-over512-high",
+      "file": "noisy-240-over512.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 942591,
+        "frames": 16,
+        "durationMs": 1280,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 456087,
+        "mimeType": "image/gif",
+        "frames": 13,
+        "durationMs": 1280,
+        "loopCount": 0,
+        "effectiveFps": 10.15625,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": 0.5161,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [
+        "Palette reduced 256 → 16 colours.",
+        "Switched from per-frame palettes to one shared global palette.",
+        "Dithering disabled to save space.",
+        "Frame rate reduced original 12.5 FPS → 10 FPS (total duration preserved)."
+      ],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 16,
+        "paletteMode": "global",
+        "dither": false,
+        "targetFps": 10,
+        "effectiveFps": 10.15625,
+        "trimStartMs": 0,
+        "trimEndMs": 1280,
+        "preserveTransparency": true
+      },
+      "attempts": 8,
+      "engineMs": 385,
+      "wallMs": 390,
+      "verify": {
+        "valid": true,
+        "frames": 13,
+        "durationMs": 1280,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "variable-delays-balanced",
+      "file": "variable-delays.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 160,
+        "height": 160,
+        "size": 2560,
+        "frames": 6,
+        "durationMs": 800,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 8240,
+        "mimeType": "image/gif",
+        "frames": 6,
+        "durationMs": 800,
+        "loopCount": 0,
+        "effectiveFps": 7.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -2.2188,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 7.5,
+        "trimStartMs": 0,
+        "trimEndMs": 800,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 19,
+      "wallMs": 23,
+      "verify": {
+        "valid": true,
+        "frames": 6,
+        "durationMs": 800,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "variable-delays-trim-200-600",
+      "file": "variable-delays.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 160,
+        "height": 160,
+        "size": 2560,
+        "frames": 6,
+        "durationMs": 800,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 4241,
+        "mimeType": "image/gif",
+        "frames": 3,
+        "durationMs": 400,
+        "loopCount": 0,
+        "effectiveFps": 7.5,
+        "trimmed": true
+      },
+      "passthrough": false,
+      "compressionRatio": -0.6566,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 7.5,
+        "trimStartMs": 200,
+        "trimEndMs": 600,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 10,
+      "wallMs": 13,
+      "verify": {
+        "valid": true,
+        "frames": 3,
+        "durationMs": 400,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "variable-delays-fps-10",
+      "file": "variable-delays.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": false,
+      "preserveOriginal": true,
+      "source": {
+        "width": 160,
+        "height": 160,
+        "size": 2560,
+        "frames": 6,
+        "durationMs": 800,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 8240,
+        "mimeType": "image/gif",
+        "frames": 6,
+        "durationMs": 800,
+        "loopCount": 0,
+        "effectiveFps": 7.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -2.2188,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 10,
+        "effectiveFps": 7.5,
+        "trimStartMs": 0,
+        "trimEndMs": 800,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 18,
+      "wallMs": 21,
+      "verify": {
+        "valid": true,
+        "frames": 6,
+        "durationMs": 800,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "variable-delays-fps-5",
+      "file": "variable-delays.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": false,
+      "preserveOriginal": true,
+      "source": {
+        "width": 160,
+        "height": 160,
+        "size": 2560,
+        "frames": 6,
+        "durationMs": 800,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 5523,
+        "mimeType": "image/gif",
+        "frames": 4,
+        "durationMs": 800,
+        "loopCount": 0,
+        "effectiveFps": 5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -1.1574,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 5,
+        "effectiveFps": 5,
+        "trimStartMs": 0,
+        "trimEndMs": 800,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 15,
+      "wallMs": 18,
+      "verify": {
+        "valid": true,
+        "frames": 4,
+        "durationMs": 800,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "transparent-keep",
+      "file": "transparent-240.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7230,
+        "frames": 8,
+        "durationMs": 800,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 7230,
+        "mimeType": "image/gif",
+        "frames": 8,
+        "durationMs": 800,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": true,
+      "compressionRatio": 0,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [
+        "Already within the 240 × 240 / 512 KB device profile — original bytes preserved."
+      ],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 800,
+        "preserveTransparency": true
+      },
+      "attempts": 0,
+      "engineMs": 0,
+      "wallMs": 3,
+      "verify": {
+        "valid": true,
+        "frames": 8,
+        "durationMs": 800,
+        "loopCount": 0,
+        "disposalModes": [
+          2
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "transparent-flatten",
+      "file": "transparent-240.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 7230,
+        "frames": 8,
+        "durationMs": 800,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 8050,
+        "mimeType": "image/gif",
+        "frames": 8,
+        "durationMs": 800,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.1134,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#102030",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 800,
+        "preserveTransparency": false
+      },
+      "attempts": 1,
+      "engineMs": 20,
+      "wallMs": 22,
+      "verify": {
+        "valid": true,
+        "frames": 8,
+        "durationMs": 800,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "partial-disposal-finite",
+      "file": "partial-disposal-finite.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 5324,
+        "frames": 8,
+        "durationMs": 960,
+        "loopCount": 2
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 5324,
+        "mimeType": "image/gif",
+        "frames": 8,
+        "durationMs": 960,
+        "loopCount": 2,
+        "effectiveFps": 8.333333333333334,
+        "trimmed": false
+      },
+      "passthrough": true,
+      "compressionRatio": 0,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [
+        "Already within the 240 × 240 / 512 KB device profile — original bytes preserved."
+      ],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 256,
+        "paletteMode": "per-frame",
+        "dither": true,
+        "targetFps": 0,
+        "effectiveFps": 8.333333333333334,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 0,
+      "engineMs": 0,
+      "wallMs": 4,
+      "verify": {
+        "valid": true,
+        "frames": 8,
+        "durationMs": 960,
+        "loopCount": 2,
+        "disposalModes": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "partial-disposal-finite-reencode",
+      "file": "partial-disposal-finite.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 5324,
+        "frames": 8,
+        "durationMs": 960,
+        "loopCount": 2
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 22556,
+        "mimeType": "image/gif",
+        "frames": 8,
+        "durationMs": 960,
+        "loopCount": 2,
+        "effectiveFps": 8.333333333333334,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -3.2367,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 256,
+        "paletteMode": "per-frame",
+        "dither": true,
+        "targetFps": 0,
+        "effectiveFps": 8.333333333333334,
+        "trimStartMs": 0,
+        "trimEndMs": 960,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 43,
+      "wallMs": 46,
+      "verify": {
+        "valid": true,
+        "frames": 8,
+        "durationMs": 960,
+        "loopCount": 2,
+        "disposalModes": [
+          2
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "noisy-manual-unreachable",
+      "file": "noisy-240-over512.gif",
+      "kind": "gif",
+      "preset": "high",
+      "autoTune": false,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 942591,
+        "frames": 16,
+        "durationMs": 1280,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 968220,
+        "mimeType": "image/gif",
+        "frames": 16,
+        "durationMs": 1280,
+        "loopCount": 0,
+        "effectiveFps": 12.5,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.0272,
+      "targetBytes": 524288,
+      "targetMet": false,
+      "tradeoffs": [],
+      "message": "Could not reach 512 KB within the optimisation limits (smallest: 946 KB at 256 colours, original timing). Trim the animation or reduce the frame rate manually.",
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 256,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 12.5,
+        "trimStartMs": 0,
+        "trimEndMs": 1280,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 80,
+      "wallMs": 86,
+      "verify": {
+        "valid": true,
+        "frames": 16,
+        "durationMs": 1280,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "high-frame-count-reencode",
+      "file": "high-frame-count.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 232556,
+        "frames": 200,
+        "durationMs": 4000,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 260767,
+        "mimeType": "image/gif",
+        "frames": 200,
+        "durationMs": 4000,
+        "loopCount": 0,
+        "effectiveFps": 50,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -0.1213,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 50,
+        "trimStartMs": 0,
+        "trimEndMs": 4000,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 514,
+      "wallMs": 518,
+      "verify": {
+        "valid": true,
+        "frames": 200,
+        "durationMs": 4000,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "high-frame-count-fps-10",
+      "file": "high-frame-count.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": false,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 232556,
+        "frames": 200,
+        "durationMs": 4000,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 52162,
+        "mimeType": "image/gif",
+        "frames": 40,
+        "durationMs": 4000,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": 0.7757,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 10,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 4000,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 226,
+      "wallMs": 229,
+      "verify": {
+        "valid": true,
+        "frames": 40,
+        "durationMs": 4000,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "high-frame-count-maxstorage",
+      "file": "high-frame-count.gif",
+      "kind": "gif",
+      "preset": "max-storage",
+      "autoTune": true,
+      "preserveOriginal": false,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 232556,
+        "frames": 200,
+        "durationMs": 4000,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 61429,
+        "mimeType": "image/gif",
+        "frames": 48,
+        "durationMs": 4000,
+        "loopCount": 0,
+        "effectiveFps": 12,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": 0.7359,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 64,
+        "paletteMode": "global",
+        "dither": false,
+        "targetFps": 12,
+        "effectiveFps": 12,
+        "trimStartMs": 0,
+        "trimEndMs": 4000,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 186,
+      "wallMs": 189,
+      "verify": {
+        "valid": true,
+        "frames": 48,
+        "durationMs": 4000,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "pixel-art-gif-nearest",
+      "file": "pixel-art-96.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 96,
+        "height": 96,
+        "size": 4111,
+        "frames": 4,
+        "durationMs": 400,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 16434,
+        "mimeType": "image/gif",
+        "frames": 4,
+        "durationMs": 400,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -2.9976,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "pixel",
+        "background": "#000000",
+        "paletteSize": 16,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 400,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 11,
+      "wallMs": 14,
+      "verify": {
+        "valid": true,
+        "frames": 4,
+        "durationMs": 400,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "pixel-art-gif-smooth",
+      "file": "pixel-art-96.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 96,
+        "height": 96,
+        "size": 4111,
+        "frames": 4,
+        "durationMs": 400,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 21494,
+        "mimeType": "image/gif",
+        "frames": 4,
+        "durationMs": 400,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -4.2284,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 16,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 400,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 14,
+      "wallMs": 17,
+      "verify": {
+        "valid": true,
+        "frames": 4,
+        "durationMs": 400,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "zero-delay-normalized",
+      "file": "zero-delay.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 120,
+        "height": 120,
+        "size": 868,
+        "frames": 3,
+        "durationMs": 300,
+        "loopCount": 0
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 3366,
+        "mimeType": "image/gif",
+        "frames": 3,
+        "durationMs": 300,
+        "loopCount": 0,
+        "effectiveFps": 10,
+        "trimmed": false
+      },
+      "passthrough": false,
+      "compressionRatio": -2.8779,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "paletteSize": 128,
+        "paletteMode": "per-frame",
+        "dither": false,
+        "targetFps": 0,
+        "effectiveFps": 10,
+        "trimStartMs": 0,
+        "trimEndMs": 300,
+        "preserveTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 10,
+      "wallMs": 12,
+      "verify": {
+        "valid": true,
+        "frames": 3,
+        "durationMs": 300,
+        "loopCount": 0,
+        "disposalModes": [
+          1
+        ],
+        "framesMatch": true,
+        "durationMatch": true,
+        "loopMatch": true
+      }
+    },
+    {
+      "id": "corrupt-gif:probe",
+      "file": "corrupt.gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "probeRejected": true,
+      "error": {
+        "stage": "probe",
+        "code": "corrupt",
+        "message": "GIF could not be decoded: Unknown gif block: 0xb8"
+      },
+      "wallMs": 3
+    },
+    {
+      "id": "corrupt-gif",
+      "file": "corrupt.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 96,
+        "frames": 1,
+        "durationMs": 100,
+        "loopCount": 0
+      },
+      "error": {
+        "stage": "engine",
+        "code": "corrupt",
+        "message": "GIF could not be decoded: Unknown gif block: 0xb8"
+      },
+      "wallMs": 5
+    },
+    {
+      "id": "truncated-gif:probe",
+      "file": "truncated.gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "probeRejected": true,
+      "error": {
+        "stage": "probe",
+        "code": "corrupt",
+        "message": "GIF could not be decoded: Invalid block size"
+      },
+      "wallMs": 3
+    },
+    {
+      "id": "truncated-gif",
+      "file": "truncated.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 1536,
+        "frames": 1,
+        "durationMs": 100,
+        "loopCount": 0
+      },
+      "error": {
+        "stage": "engine",
+        "code": "corrupt",
+        "message": "GIF could not be decoded: Invalid block size"
+      },
+      "wallMs": 3
+    },
+    {
+      "id": "oversized-memory-gif",
+      "file": "oversized-memory.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 4096,
+        "height": 4096,
+        "size": 20164,
+        "frames": 875,
+        "durationMs": 17500,
+        "loopCount": 0
+      },
+      "error": {
+        "stage": "engine",
+        "code": "memory",
+        "message": "Decoding this GIF needs about 321 MB of working memory (limit 320 MB). Trim the clip or use a smaller source."
+      },
+      "wallMs": 4
+    },
+    {
+      "id": "too-many-frames-gif:probe",
+      "file": "too-many-frames.gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "probeRejected": true,
+      "error": {
+        "stage": "probe",
+        "code": "too_large",
+        "message": "GIF has 1201 frames. The browser processing limit is 1200 frames."
+      },
+      "wallMs": 3
+    },
+    {
+      "id": "too-many-frames-gif",
+      "file": "too-many-frames.gif",
+      "kind": "gif",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 27662,
+        "frames": 1,
+        "durationMs": 100,
+        "loopCount": 0
+      },
+      "error": {
+        "stage": "engine",
+        "code": "too_large",
+        "message": "GIF has 1201 frames. The browser processing limit is 1200 frames."
+      },
+      "wallMs": 3
+    },
+    {
+      "id": "photo-large-jpg-balanced",
+      "file": "photo-large.jpg",
+      "kind": "jpeg",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 1600,
+        "height": 1200,
+        "size": 770778
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 9463,
+        "mimeType": "image/jpeg"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.9877,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "jpeg",
+        "quality": 0.84
+      },
+      "attempts": 1,
+      "engineMs": 19,
+      "wallMs": 42,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-large-jpg-high",
+      "file": "photo-large.jpg",
+      "kind": "jpeg",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 1600,
+        "height": 1200,
+        "size": 770778
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 14305,
+        "mimeType": "image/jpeg"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.9814,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "jpeg",
+        "quality": 0.92
+      },
+      "attempts": 1,
+      "engineMs": 19,
+      "wallMs": 40,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-large-jpg-maxstorage",
+      "file": "photo-large.jpg",
+      "kind": "jpeg",
+      "preset": "max-storage",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 1600,
+        "height": 1200,
+        "size": 770778
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 5974,
+        "mimeType": "image/jpeg"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.9922,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "jpeg",
+        "quality": 0.68
+      },
+      "attempts": 1,
+      "engineMs": 18,
+      "wallMs": 39,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-large-jpg-manual-q95",
+      "file": "photo-large.jpg",
+      "kind": "jpeg",
+      "preset": "high",
+      "autoTune": false,
+      "preserveOriginal": true,
+      "source": {
+        "width": 1600,
+        "height": 1200,
+        "size": 770778
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 19934,
+        "mimeType": "image/jpeg"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.9741,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "jpeg",
+        "quality": 0.95
+      },
+      "attempts": 1,
+      "engineMs": 16,
+      "wallMs": 36,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-large-png-balanced",
+      "file": "photo-large.png",
+      "kind": "png",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 1080,
+        "height": 1080,
+        "size": 2524777
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 125143,
+        "mimeType": "image/png"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.9504,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "png",
+        "keepTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 21,
+      "wallMs": 53,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-large-png-to-jpeg",
+      "file": "photo-large.png",
+      "kind": "jpeg",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 1080,
+        "height": 1080,
+        "size": 2524777
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 8428,
+        "mimeType": "image/jpeg"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.9967,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "jpeg",
+        "quality": 0.84
+      },
+      "attempts": 1,
+      "engineMs": 19,
+      "wallMs": 43,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-alpha-png-keep",
+      "file": "photo-alpha.png",
+      "kind": "png",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 512,
+        "height": 512,
+        "size": 12331
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 38819,
+        "mimeType": "image/png"
+      },
+      "passthrough": false,
+      "compressionRatio": -2.1481,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "png",
+        "keepTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 5,
+      "wallMs": 10,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-alpha-png-flatten",
+      "file": "photo-alpha.png",
+      "kind": "png",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 512,
+        "height": 512,
+        "size": 12331
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 33183,
+        "mimeType": "image/png"
+      },
+      "passthrough": false,
+      "compressionRatio": -1.691,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#102030",
+        "format": "png",
+        "keepTransparency": false
+      },
+      "attempts": 1,
+      "engineMs": 5,
+      "wallMs": 9,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-alpha-to-jpeg",
+      "file": "photo-alpha.png",
+      "kind": "jpeg",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 512,
+        "height": 512,
+        "size": 12331
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 5492,
+        "mimeType": "image/jpeg"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.5546,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#ffffff",
+        "format": "jpeg",
+        "quality": 0.84
+      },
+      "attempts": 1,
+      "engineMs": 4,
+      "wallMs": 8,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-portrait-fit-rotate",
+      "file": "photo-portrait.jpg",
+      "kind": "jpeg",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 480,
+        "height": 720,
+        "size": 51969
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 3372,
+        "mimeType": "image/jpeg"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.9351,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "jpeg",
+        "quality": 0.84
+      },
+      "attempts": 1,
+      "engineMs": 4,
+      "wallMs": 10,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-portrait-zoom-crop",
+      "file": "photo-portrait.jpg",
+      "kind": "jpeg",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 480,
+        "height": 720,
+        "size": 51969
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 7210,
+        "mimeType": "image/jpeg"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.8613,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "jpeg",
+        "quality": 0.84
+      },
+      "attempts": 1,
+      "engineMs": 4,
+      "wallMs": 10,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-pixel-png-nearest",
+      "file": "photo-pixel-96.png",
+      "kind": "png",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 96,
+        "height": 96,
+        "size": 779
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 6005,
+        "mimeType": "image/png"
+      },
+      "passthrough": false,
+      "compressionRatio": -6.7086,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "pixel",
+        "background": "#000000",
+        "format": "png",
+        "keepTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 2,
+      "wallMs": 5,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-pixel-png-smooth",
+      "file": "photo-pixel-96.png",
+      "kind": "png",
+      "preset": "high",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 96,
+        "height": 96,
+        "size": 779
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 41123,
+        "mimeType": "image/png"
+      },
+      "passthrough": false,
+      "compressionRatio": -51.7895,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "png",
+        "keepTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 3,
+      "wallMs": 6,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-small-240-passthrough",
+      "file": "photo-small-240.jpg",
+      "kind": "jpeg",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 6833
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 6833,
+        "mimeType": "image/jpeg"
+      },
+      "passthrough": true,
+      "compressionRatio": 0,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [
+        "Already within the 240 × 240 / 512 KB device profile — original bytes preserved."
+      ],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "jpeg",
+        "keepTransparency": false
+      },
+      "attempts": 0,
+      "engineMs": 0,
+      "wallMs": 4,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-too-wide",
+      "file": "photo-too-wide.png",
+      "kind": "png",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 5000,
+        "height": 200,
+        "size": 3682
+      },
+      "output": {
+        "width": 240,
+        "height": 240,
+        "size": 2874,
+        "mimeType": "image/png"
+      },
+      "passthrough": false,
+      "compressionRatio": 0.2194,
+      "targetBytes": 524288,
+      "targetMet": true,
+      "tradeoffs": [],
+      "message": null,
+      "effective": {
+        "resample": "smooth",
+        "background": "#000000",
+        "format": "png",
+        "keepTransparency": true
+      },
+      "attempts": 1,
+      "engineMs": 7,
+      "wallMs": 15,
+      "verify": {
+        "valid": true
+      }
+    },
+    {
+      "id": "photo-corrupt:probe",
+      "file": "photo-corrupt.jpg",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "probeRejected": true,
+      "error": {
+        "stage": "probe",
+        "code": "corrupt",
+        "message": "The source image could not be decoded."
+      },
+      "wallMs": 3
+    },
+    {
+      "id": "photo-corrupt",
+      "file": "photo-corrupt.jpg",
+      "kind": "jpeg",
+      "preset": "balanced",
+      "autoTune": true,
+      "preserveOriginal": true,
+      "source": {
+        "width": 240,
+        "height": 240,
+        "size": 420
+      },
+      "error": {
+        "stage": "engine",
+        "code": "corrupt",
+        "message": "The image could not be decoded. The file may be corrupted or use an unsupported variant."
+      },
+      "wallMs": 4
+    }
+  ]
+}

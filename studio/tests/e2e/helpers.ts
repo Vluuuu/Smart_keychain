@@ -56,3 +56,25 @@ export async function openUpload(
   await expect(dialog.locator('[data-testid="upload-row"]')).toHaveCount(files.length);
   return dialog;
 }
+
+/** Drive a range input through React's value tracker (range inputs ignore plain fill in some builds). */
+export async function setRangeInput(locator: Locator, value: string): Promise<void> {
+  await locator.evaluate((element, next) => {
+    const input = element as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(input, next);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, value);
+}
+
+/** Parse a "12.3 KB" / "1.20 MB" / "512 B" label into bytes for size comparisons. */
+export function parseSizeLabel(label: string): number {
+  const match = /([\d.]+)\s*(B|KB|MB)/.exec(label);
+  if (!match) return Number.NaN;
+  const value = Number(match[1]);
+  const unit = match[2];
+  if (unit === 'MB') return value * 1024 * 1024;
+  if (unit === 'KB') return value * 1024;
+  return value;
+}

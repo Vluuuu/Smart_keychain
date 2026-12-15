@@ -79,5 +79,7 @@ Complete in order; do not skip ahead to soldering:
 ## 6. What the simulator does *not* claim
 
 - The 2.0 MiB storage budget, 512 KiB per-file limit, 24-item limit, brightness range and sleep behaviour are **simulator policy defaults** chosen for M1. They are not measurements or datasheet values.
-- No power, runtime, temperature, charge-time, SPI throughput or GIF frame-rate figures are reported anywhere in M1.
+- M2 source guardrails (20 MiB file, 4096 px, 1200 GIF frames, 320 MiB estimated decoded memory) and the 240 × 240 / 512 KiB optimisation target are **browser-side policy limits** for local processing. They are not derived from ESP32-S3 flash, PSRAM or decoder capability; actual device limits must be measured in M3/M4.
+- M2 benchmark sizes and timings (`docs/m2-benchmarks.json`) are single-run Chrome wall-clock figures on a development machine, not firmware decode or playback timings. The synthetic `emerald-doom-synthetic.gif` fixture is not the owner's media.
+- No power, runtime, temperature, charge-time, SPI throughput or on-device GIF frame-rate figures are reported anywhere in M0–M2.
 - “Simulated” labels in Studio are intentional and must remain until replaced by verified transport and measurements.

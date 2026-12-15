@@ -13,9 +13,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "screenshots": "node scripts/capture-screenshots.mjs"
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "benchmark": "node scripts/run-m2-benchmark.mjs"
   },
   "dependencies": {
+    "gifenc": "1.0.3",
+    "omggif": "1.0.10",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

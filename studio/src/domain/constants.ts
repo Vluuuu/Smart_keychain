@@ -9,12 +9,23 @@ import type {
 /** Target display size in pixels — fixed product requirement. */
 export const DISPLAY_SIZE = 240;
 
-/** Simulator policy limits. Must be reconciled with firmware in M3. */
+/** Device output limits (provisional simulator policy; reconcile with firmware in M3). */
 export const MAX_FILE_BYTES = 512 * 1024;
 export const MAX_TOTAL_BYTES = 2 * 1024 * 1024;
 export const MAX_MEDIA_ITEMS = 24;
 export const MAX_NAME_LENGTH = 40;
 export const MAX_MEDIA_DIMENSION = 4096;
+
+/** Source upload limits — separate from the device output profile. */
+export const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
+export const MAX_SOURCE_DIMENSION = 4096;
+
+/** Resource guardrails for browser-side decoding. */
+export const MAX_GIF_FRAMES = 1200;
+/** Bounded decoded-memory budget: two source-size compositing buffers plus output frames. */
+export const MAX_DECODED_MEMORY_BYTES = 320 * 1024 * 1024;
+/** Bytes per transformed 240 × 240 RGBA frame. */
+export const OUTPUT_FRAME_BYTES = DISPLAY_SIZE * DISPLAY_SIZE * 4;
 
 export const MIN_BRIGHTNESS = 20;
 export const MAX_BRIGHTNESS = 100;

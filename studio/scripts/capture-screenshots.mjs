@@ -68,22 +68,45 @@ async function shot(page, fileName) {
   return fileName;
 }
 
-const demoFiles = {
-  jpg: await fs.readFile(path.join(studioDir, 'public/demo/dusk-ridge.jpg')),
-  gif: await fs.readFile(path.join(studioDir, 'public/demo/orbit-loop.gif')),
+const fixtureFiles = {
+  large: await fs.readFile(path.join(studioDir, 'tests/fixtures/large-1080.gif')),
+  noisy: await fs.readFile(path.join(studioDir, 'tests/fixtures/noisy-240-over512.gif')),
 };
 
 async function openUploadDialog(page) {
   await page.locator('button[aria-label="Add media"]:visible').first().click();
   await page.locator('[data-testid="file-input"]').setInputFiles([
-    { name: 'dusk-ridge-copy.jpg', mimeType: 'image/jpeg', buffer: demoFiles.jpg },
-    { name: 'orbit-loop-copy.gif', mimeType: 'image/gif', buffer: demoFiles.gif },
+    { name: 'orbit-1080.gif', mimeType: 'image/gif', buffer: fixtureFiles.large },
+    { name: 'noisy-loop.gif', mimeType: 'image/gif', buffer: fixtureFiles.noisy },
     { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Not an image.') },
   ]);
   await page.waitForSelector('[data-testid="upload-row"]');
   await page.waitForFunction(
     () => document.querySelectorAll('[data-testid="upload-row"]').length === 3,
   );
+  // Wait for the browser-side media engine to finish optimising both GIFs so
+  // the screenshot shows real output sizes and trade-offs.
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('[data-testid="upload-output"]').length === 2 &&
+      document.querySelectorAll('[data-testid="upload-progress"]').length === 0,
+    undefined,
+    { timeout: 30000 },
+  );
+}
+
+async function waitForEditor(page) {
+  await page.waitForSelector('.editor-canvas');
+  await page.waitForFunction(() => {
+    const button = document.querySelector('[data-testid="editor-save"]');
+    const output = document.querySelector('[data-testid="editor-output-preview"] img');
+    return (
+      button instanceof HTMLButtonElement &&
+      !button.disabled &&
+      output instanceof HTMLImageElement &&
+      output.complete
+    );
+  });
 }
 
 async function captureDesktop(browser) {
@@ -106,12 +129,12 @@ async function captureDesktop(browser) {
       await page.getByRole('button', { name: 'Cancel', exact: true }).click();
 
       await page.goto(`${baseUrl}/#/editor?media=demo-mono-bloom`);
-      await page.waitForSelector('.editor-canvas');
-      await page.waitForFunction(() => {
-        const button = document.querySelector('[data-testid="editor-save"]');
-        return button instanceof HTMLButtonElement && !button.disabled;
-      });
+      await waitForEditor(page);
       files.push(await shot(page, 'desktop-editor.png'));
+
+      await page.goto(`${baseUrl}/#/editor?media=demo-orbit-loop`);
+      await waitForEditor(page);
+      files.push(await shot(page, 'desktop-editor-gif.png'));
 
       await page.goto(`${baseUrl}/#/settings`);
       await page.waitForSelector('.page--settings');
@@ -141,12 +164,12 @@ async function captureMobile(browser) {
       await page.getByRole('button', { name: 'Cancel', exact: true }).click();
 
       await page.goto(`${baseUrl}/#/editor?media=demo-mono-bloom`);
-      await page.waitForSelector('.editor-canvas');
-      await page.waitForFunction(() => {
-        const button = document.querySelector('[data-testid="editor-save"]');
-        return button instanceof HTMLButtonElement && !button.disabled;
-      });
+      await waitForEditor(page);
       files.push(await shot(page, 'mobile-editor.png'));
+
+      await page.goto(`${baseUrl}/#/editor?media=demo-orbit-loop`);
+      await waitForEditor(page);
+      files.push(await shot(page, 'mobile-editor-gif.png'));
 
       await page.goto(`${baseUrl}/#/settings`);
       await page.waitForSelector('.page--settings');

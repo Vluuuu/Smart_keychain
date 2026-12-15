@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_FILE_BYTES } from '../../src/domain/constants';
+import { MAX_FILE_BYTES, MAX_SOURCE_BYTES } from '../../src/domain/constants';
 import {
   MediaValidationError,
   checkFileBasics,
@@ -8,6 +8,43 @@ import {
   normalizeName,
   probeMedia,
 } from '../../src/domain/validation';
+
+function u16(value: number): number[] {
+  return [value & 0xff, (value >> 8) & 0xff];
+}
+
+/** Structurally valid GIF with 1×1 frames and a loop extension. */
+function tinyGif(width: number, height: number, frames: number): File {
+  const bytes: number[] = [
+    ...Array.from('GIF89a', (char) => char.charCodeAt(0)),
+    ...u16(width),
+    ...u16(height),
+    0x80,
+    0,
+    0,
+    0,
+    0,
+    0,
+    255,
+    255,
+    255,
+    0x21,
+    0xff,
+    0x0b,
+    ...Array.from('NETSCAPE2.0', (char) => char.charCodeAt(0)),
+    0x03,
+    0x01,
+    ...u16(0),
+    0x00,
+  ];
+  for (let i = 0; i < frames; i += 1) {
+    bytes.push(0x21, 0xf9, 0x04, 0x00, ...u16(2), 0, 0);
+    bytes.push(0x2c, ...u16(0), ...u16(0), ...u16(1), ...u16(1), 0);
+    bytes.push(0x02, 0x02, 0x44, 0x01, 0x00);
+  }
+  bytes.push(0x3b);
+  return new File([new Uint8Array(bytes)], 'tiny.gif', { type: 'image/gif' });
+}
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -61,12 +98,21 @@ describe('checkFileBasics', () => {
     expect(result.kind).toBeNull();
   });
 
-  it('rejects files above the per-file limit', async () => {
-    const big = new Uint8Array(MAX_FILE_BYTES + 1);
+  it('rejects files above the source limit', async () => {
+    const big = new Uint8Array(MAX_SOURCE_BYTES + 1);
     big.set([0xff, 0xd8, 0xff]);
     const result = await checkFileBasics(new File([big], 'big.jpg', { type: 'image/jpeg' }));
     expect(result.ok).toBe(false);
     expect(result.issues[0]?.code).toBe('too_large');
+    expect(result.issues[0]?.message).toMatch(/source limit/);
+    expect(result.kind).toBe('jpeg');
+  });
+
+  it('accepts sources above the 512 KB device limit so they can be optimized', async () => {
+    const large = new Uint8Array(MAX_FILE_BYTES + 1);
+    large.set([0xff, 0xd8, 0xff]);
+    const result = await checkFileBasics(new File([large], 'large.jpg', { type: 'image/jpeg' }));
+    expect(result.ok).toBe(true);
     expect(result.kind).toBe('jpeg');
   });
 
@@ -114,5 +160,17 @@ describe('probeMedia', () => {
   it('is an instance of MediaValidationError', async () => {
     const error = await probeMedia(makeFile([], 'empty.png')).catch((reason: unknown) => reason);
     expect(error).toBeInstanceOf(MediaValidationError);
+  });
+
+  it('rejects GIFs above the browser frame limit before decoding', async () => {
+    await expect(probeMedia(tinyGif(8, 8, 1201))).rejects.toMatchObject({
+      code: 'frames',
+    });
+  });
+
+  it('rejects GIFs whose decoded memory estimate exceeds the guardrail', async () => {
+    await expect(probeMedia(tinyGif(4096, 4096, 875))).rejects.toMatchObject({
+      code: 'memory',
+    });
   });
 });

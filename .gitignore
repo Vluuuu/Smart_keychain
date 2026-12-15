@@ -28,3 +28,7 @@ Thumbs.db
 
 # WorkBuddy workspace memory stays local
 .workbuddy-ai/
+
+# Owner's local character art and generator — not part of the VLUU product
+art/
+tools/generate_doctor_doom_gif.py

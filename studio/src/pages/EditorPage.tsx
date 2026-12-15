@@ -1,11 +1,16 @@
+import { lazy, Suspense } from 'react';
 import type { AppRoute, NavigateOptions } from '../app/routing';
 import { useStudio } from '../app/StudioContext';
-import { GifEditor } from '../components/GifEditor';
 import { Icon } from '../components/Icon';
 import { MediaThumb } from '../components/MediaThumb';
-import { RasterEditor } from '../components/RasterEditor';
 import { kindLabel } from '../domain/format';
 import type { RouteName } from '../domain/types';
+
+// The editor pulls in the media engine client and codec helpers. Lazy-loading
+// keeps those modules out of the initial dashboard bundle.
+const MediaEditor = lazy(() =>
+  import('../components/MediaEditor').then((module) => ({ default: module.MediaEditor })),
+);
 
 interface EditorPageProps {
   route: AppRoute;
@@ -35,8 +40,9 @@ export function EditorPage({ route, navigate, onAddMedia, onDeviceActivity }: Ed
         <p className="eyebrow">Media Editor</p>
         <h1>Frame it for 240 × 240.</h1>
         <p className="page-sub">
-          Crop, rotate and reposition JPG and PNG media in your browser. Saving replaces the device
-          copy in the simulator — your original file stays untouched.
+          Crop, rotate, trim and optimise JPG, PNG and animated GIF media for the 240 × 240
+          display — all in your browser. Save the result as a new library copy or explicitly
+          replace the original.
         </p>
       </header>
 
@@ -47,8 +53,8 @@ export function EditorPage({ route, navigate, onAddMedia, onDeviceActivity }: Ed
           </span>
           <h2 className="empty-state__title">Nothing to edit yet</h2>
           <p className="empty-state__copy">
-            Add a JPG or PNG to crop and rotate it, or an animated GIF to inspect its timing and loop
-            metadata.
+            Add a JPG or PNG to crop, rotate and optimise it, or an animated GIF to trim frames,
+            change timing and rebuild a compact 240 × 240 loop.
           </p>
           <div className="empty-state__actions">
             <button type="button" className="btn btn--primary" onClick={onAddMedia}>
@@ -93,23 +99,24 @@ export function EditorPage({ route, navigate, onAddMedia, onDeviceActivity }: Ed
             </div>
           )}
 
-          {selected &&
-            (selected.kind === 'gif' ? (
-              <GifEditor
-                key={selected.id}
+          {selected && (
+            <Suspense
+              fallback={
+                <div className="card editor-loading" role="status">
+                  <span className="spinner" aria-hidden="true" />
+                  <span>Loading media engine…</span>
+                </div>
+              }
+            >
+              <MediaEditor
+                key={`${selected.id}-${selected.updatedAt}`}
                 item={selected}
                 isActive={selected.id === snapshot.activeId}
                 onShow={showSelected}
                 onOpenLibrary={() => navigate('library')}
               />
-            ) : (
-              <RasterEditor
-                key={`${selected.id}-${selected.updatedAt}`}
-                item={selected}
-                isActive={selected.id === snapshot.activeId}
-                onShow={showSelected}
-              />
-            ))}
+            </Suspense>
+          )}
         </>
       )}
     </div>

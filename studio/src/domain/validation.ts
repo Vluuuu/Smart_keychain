@@ -1,8 +1,11 @@
 import {
-  MAX_FILE_BYTES,
-  MAX_MEDIA_DIMENSION,
+  MAX_DECODED_MEMORY_BYTES,
+  MAX_GIF_FRAMES,
   MAX_NAME_LENGTH,
+  MAX_SOURCE_BYTES,
+  MAX_SOURCE_DIMENSION,
   MIME_BY_KIND,
+  OUTPUT_FRAME_BYTES,
 } from './constants';
 import { formatBytes } from './format';
 import { parseGif } from './gif';
@@ -14,7 +17,9 @@ export type MediaValidationCode =
   | 'too_large'
   | 'unreadable'
   | 'corrupt_gif'
-  | 'dimensions';
+  | 'dimensions'
+  | 'frames'
+  | 'memory';
 
 export class MediaValidationError extends Error {
   readonly code: MediaValidationCode;
@@ -102,10 +107,10 @@ export async function checkFileBasics(file: File): Promise<BasicFileCheck> {
 
   if (file.size === 0) {
     issues.push({ code: 'empty', message: 'This file is empty.' });
-  } else if (file.size > MAX_FILE_BYTES) {
+  } else if (file.size > MAX_SOURCE_BYTES) {
     issues.push({
       code: 'too_large',
-      message: `File is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_FILE_BYTES)} per file.`,
+      message: `File is ${formatBytes(file.size)}. The source limit is ${formatBytes(MAX_SOURCE_BYTES)} per file.`,
     });
   }
 
@@ -196,14 +201,31 @@ export async function probeMedia(file: File): Promise<ProbedMedia> {
     }
 
     if (
-      parsed.width > MAX_MEDIA_DIMENSION ||
-      parsed.height > MAX_MEDIA_DIMENSION ||
+      parsed.width > MAX_SOURCE_DIMENSION ||
+      parsed.height > MAX_SOURCE_DIMENSION ||
       parsed.width < 1 ||
       parsed.height < 1
     ) {
       throw new MediaValidationError(
         'dimensions',
-        `GIF dimensions ${parsed.width} × ${parsed.height} are outside the supported range.`,
+        `GIF dimensions ${parsed.width} × ${parsed.height} are outside the supported range (up to ${MAX_SOURCE_DIMENSION} px).`,
+      );
+    }
+
+    if (parsed.frameCount > MAX_GIF_FRAMES) {
+      throw new MediaValidationError(
+        'frames',
+        `GIF has ${parsed.frameCount} frames. The browser processing limit is ${MAX_GIF_FRAMES} frames.`,
+      );
+    }
+
+    // Two source-sized compositing buffers plus one RGBA frame per output frame.
+    const estimatedBytes =
+      parsed.width * parsed.height * 4 * 2 + parsed.frameCount * OUTPUT_FRAME_BYTES;
+    if (estimatedBytes > MAX_DECODED_MEMORY_BYTES) {
+      throw new MediaValidationError(
+        'memory',
+        `Decoding this GIF needs about ${Math.ceil(estimatedBytes / (1024 * 1024))} MB of working memory (limit ${Math.round(MAX_DECODED_MEMORY_BYTES / (1024 * 1024))} MB). Use a smaller source or fewer frames.`,
       );
     }
 
@@ -240,12 +262,12 @@ export async function probeMedia(file: File): Promise<ProbedMedia> {
   if (
     dimensions.width < 1 ||
     dimensions.height < 1 ||
-    dimensions.width > MAX_MEDIA_DIMENSION ||
-    dimensions.height > MAX_MEDIA_DIMENSION
+    dimensions.width > MAX_SOURCE_DIMENSION ||
+    dimensions.height > MAX_SOURCE_DIMENSION
   ) {
     throw new MediaValidationError(
       'dimensions',
-      `Image dimensions ${dimensions.width} × ${dimensions.height} are outside the supported range.`,
+      `Image dimensions ${dimensions.width} × ${dimensions.height} are outside the supported range (up to ${MAX_SOURCE_DIMENSION} px).`,
     );
   }
 
