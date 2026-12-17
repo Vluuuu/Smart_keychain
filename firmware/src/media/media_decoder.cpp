@@ -289,6 +289,11 @@ bool MediaDecoder::renderStaticMedia(StorageManager& storage, const MediaRecord&
   }
 
   bool ok = false;
+#if VLUU_HEADLESS_TEST
+  const uint32_t decodeStartUs = micros();
+  uint32_t liveHeapDuringDecode = 0;
+  uint32_t livePsramDuringDecode = 0;
+#endif
   if (rec.kind == MediaKind::Jpeg) {
     void* mem = allocPreferPsram(sizeof(JPEGDEC), usingPsram_, nullptr);
     if (!mem) return false;
@@ -308,6 +313,10 @@ bool MediaDecoder::renderStaticMedia(StorageManager& storage, const MediaRecord&
       ctx.offsetY = (h < VLUU_DISPLAY_HEIGHT) ? static_cast<int16_t>((VLUU_DISPLAY_HEIGHT - h) / 2) : 0;
       jpeg->setUserPointer(&ctx);
       ok = (jpeg->decode(0, 0, scaleOpt) != 0);
+#if VLUU_HEADLESS_TEST
+      liveHeapDuringDecode = ESP.getFreeHeap();
+      livePsramDuringDecode = ESP.getFreePsram();
+#endif
       jpeg->close();
     }
     jpeg->~JPEGDEC();
@@ -325,11 +334,29 @@ bool MediaDecoder::renderStaticMedia(StorageManager& storage, const MediaRecord&
       ctx.offsetY = (h < VLUU_DISPLAY_HEIGHT) ? static_cast<int16_t>((VLUU_DISPLAY_HEIGHT - h) / 2) : 0;
       ctx.png = png;
       ok = (png->decode(&ctx, 0) == PNG_SUCCESS);
+#if VLUU_HEADLESS_TEST
+      liveHeapDuringDecode = ESP.getFreeHeap();
+      livePsramDuringDecode = ESP.getFreePsram();
+#endif
       png->close();
     }
     png->~PNG();
     heap_caps_free(mem);
   }
+
+#if VLUU_HEADLESS_TEST
+  const uint32_t decodeUs = static_cast<uint32_t>(micros() - decodeStartUs);
+  Serial.printf(
+      "[headless-decode] static id=%s kind=%s ok=%d us=%lu liveHeap=%lu minHeap=%lu livePsram=%lu afterPsram=%lu\n",
+      rec.id,
+      mediaKindToString(rec.kind),
+      ok ? 1 : 0,
+      static_cast<unsigned long>(decodeUs),
+      static_cast<unsigned long>(liveHeapDuringDecode),
+      static_cast<unsigned long>(ESP.getMinFreeHeap()),
+      static_cast<unsigned long>(livePsramDuringDecode),
+      static_cast<unsigned long>(ESP.getFreePsram()));
+#endif
 
   if (ok) {
     display.pushFramebuffer(canvasBuf_);
@@ -360,6 +387,15 @@ bool MediaDecoder::openGif(StorageManager& storage, const MediaRecord& rec) {
   activeGifHeight_ = static_cast<uint16_t>(gGifDecoder->getCanvasHeight());
   compositor_.reset(activeGifWidth_, activeGifHeight_, VLUU_CANVAS_BG_RGB565);
   gifOpen_ = true;
+#if VLUU_HEADLESS_TEST
+  Serial.printf("[headless-decode] gif-open id=%s %ux%u heap=%lu minHeap=%lu psram=%lu\n",
+                rec.id,
+                static_cast<unsigned>(activeGifWidth_),
+                static_cast<unsigned>(activeGifHeight_),
+                static_cast<unsigned long>(ESP.getFreeHeap()),
+                static_cast<unsigned long>(ESP.getMinFreeHeap()),
+                static_cast<unsigned long>(ESP.getFreePsram()));
+#endif
   return true;
 }
 

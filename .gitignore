@@ -21,6 +21,7 @@ firmware/.pio/
 firmware/.vscode/
 firmware/data/www/
 firmware/test/build/
+firmware/backups/
 
 # Editors / OS
 .vscode/

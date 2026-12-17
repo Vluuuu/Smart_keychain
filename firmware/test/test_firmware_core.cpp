@@ -340,6 +340,14 @@ void testPlaybackStateMachineAndGifLoops() {
   fsm.onMediaLoaded(40000, true, -1);
   fsm.onGifFrameDecoded(40000, 50, true);
   CHECK(fsm.status().gifFinished, "No-loop-ext GIF finishes after 1 pass");
+
+  // Cross-task timestamp skew: httpd calling onLibraryChanged/registerUserActivity
+  // slightly ahead of loop()'s snapshot nowMs must not underflow and trigger sleep or slideshow.
+  fsm.onLibraryChanged(50010, 3);
+  fsm.registerUserActivity(50020);
+  fx = fsm.tick(50000);
+  CHECK(!fx.asleep && !fx.sleepChanged && fx.mediaStep == 0,
+        "Fresher cross-task timestamp must not underflow into false sleep or slideshow");
 }
 
 void testInvalidSettings() {

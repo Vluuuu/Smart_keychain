@@ -220,6 +220,14 @@ ApiError streamBodyToTempFile(httpd_req_t* req, const char* tempPath) {
     taskYIELD();
   }
 
+#if VLUU_HEADLESS_TEST
+  Serial.printf("[headless-http] upload-stream bytes=%lu failed=%d liveHeap=%lu minHeap=%lu livePsram=%lu\n",
+                static_cast<unsigned long>(writtenTotal),
+                failed ? 1 : 0,
+                static_cast<unsigned long>(ESP.getFreeHeap()),
+                static_cast<unsigned long>(ESP.getMinFreeHeap()),
+                static_cast<unsigned long>(ESP.getFreePsram()));
+#endif
   free(chunk);
   tmp.flush();
   tmp.close();
@@ -865,8 +873,10 @@ esp_err_t handleFactoryResetPost(httpd_req_t* req) {
     }
     rt->settings = {};
     if (rt->playback) {
-      rt->playback->onSettingsUpdated(millis(), rt->settings, 0, true);
-      rt->playback->onLibraryChanged(millis(), 0);
+      const uint32_t nowMs = millis();
+      rt->playback->setPaused(false, nowMs);
+      rt->playback->onSettingsUpdated(nowMs, rt->settings, 0, true);
+      rt->playback->onLibraryChanged(nowMs, 0);
     }
     rt->settingsChangedPending = true;
     rt->mediaReloadPending = true;

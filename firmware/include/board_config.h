@@ -12,7 +12,7 @@
 // has been completed in full.
 // ============================================================================
 
-#define VLUU_BOARD_PROFILE_NAME "ESP32-S3 Super Mini (expected ESP32-S3FH4R2 - UNVERIFIED)"
+#define VLUU_BOARD_PROFILE_NAME "ESP32-S3 Super Mini (ESP32-S3FH4R2 4MB/2MB verified; GPIOs/power UNVERIFIED)"
 #define VLUU_FIRMWARE_VERSION "0.3.0"
 #define VLUU_API_VERSION "v1"
 
@@ -294,6 +294,16 @@
 #define VLUU_HEALTH_LOG_INTERVAL_MS 30000UL
 #endif
 
+#ifndef VLUU_HEADLESS_TEST
+// Temporary M4 USB-only headless bring-up flag (enabled only in [env:vluu-s3-headless]).
+#define VLUU_HEADLESS_TEST 0
+#endif
+
 #ifndef VLUU_SERIAL_BAUD
 #define VLUU_SERIAL_BAUD 115200UL
+#endif
+
+#ifndef VLUU_SERIAL_BOOT_WAIT_MS
+// Bounded wait for native USB-Serial/JTAG CDC enumeration without blocking headless/battery boot.
+#define VLUU_SERIAL_BOOT_WAIT_MS 1500UL
 #endif

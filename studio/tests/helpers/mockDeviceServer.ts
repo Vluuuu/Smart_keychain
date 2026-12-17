@@ -215,7 +215,9 @@ export class MockVluuDeviceServer {
     if (!this.server) return;
     const srv = this.server;
     this.server = null;
-    await new Promise<void>((resolve) => srv.close(() => resolve()));
+    const closed = new Promise<void>((resolve) => srv.close(() => resolve()));
+    srv.closeAllConnections();
+    await closed;
   }
 
   seedMedia(item: {

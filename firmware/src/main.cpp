@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <esp_heap_caps.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include <stdio.h>
@@ -33,10 +34,37 @@ vluu::AppRuntime gRuntime;
 bool gShowingWifiOverlay = false;
 uint32_t gWifiOverlayUntilMs = 0;
 
+char gSerialCmdBuf[48];
+size_t gSerialCmdLen = 0;
+
+#if VLUU_HEADLESS_TEST
+uint32_t gMinFreePsramObserved = UINT32_MAX;
+uint32_t gGifFramesDecoded = 0;
+uint32_t gGifDecodeErrors = 0;
+uint32_t gGifLastFrameUs = 0;
+uint32_t gGifMaxFrameUs = 0;
+uint32_t gStaticDecodeCount = 0;
+uint32_t gStaticDecodeErrors = 0;
+
+void samplePsramWatermark() {
+  if (gRuntime.caps.psramAvailable) {
+    const uint32_t cur = static_cast<uint32_t>(ESP.getFreePsram());
+    if (cur < gMinFreePsramObserved) {
+      gMinFreePsramObserved = cur;
+    }
+  }
+}
+#endif
+
 bool readButtonPressed(int pin) {
+#if VLUU_HEADLESS_TEST
+  (void)pin;
+  return false;
+#else
   if (pin < 0) return false;
   int level = digitalRead(pin);
   return VLUU_BTN_ACTIVE_LOW ? (level == LOW) : (level == HIGH);
+#endif
 }
 
 void showCurrentOrFallbackScreen(uint32_t nowMs) {
@@ -78,8 +106,16 @@ void showCurrentOrFallbackScreen(uint32_t nowMs) {
   } else {
     gPlayback.onMediaLoaded(nowMs, false, -1);
     if (!gDecoder.renderStaticMedia(gStorage, *rec, gDisplay)) {
+#if VLUU_HEADLESS_TEST
+      gStaticDecodeErrors += 1;
+#endif
       gDisplay.showStatusScreen("IMAGE ERROR", rec->name, "Decode failed.", "Check media file.");
     }
+#if VLUU_HEADLESS_TEST
+    else {
+      gStaticDecodeCount += 1;
+    }
+#endif
   }
 }
 
@@ -154,10 +190,113 @@ void applyEffects(const vluu::PlaybackEffects& fx, uint32_t nowMs) {
   }
 }
 
+void handleSerialCommands(uint32_t nowMs) {
+  while (Serial.available() > 0) {
+    const char c = static_cast<char>(Serial.read());
+    if (c == '\r') continue;
+    if (c == '\n') {
+      gSerialCmdBuf[gSerialCmdLen] = '\0';
+      if (strcmp(gSerialCmdBuf, "PING") == 0) {
+        Serial.printf("PONG uptime_ms=%lu\n", static_cast<unsigned long>(nowMs));
+      } else if (strcmp(gSerialCmdBuf, "REPORT") == 0) {
+        vluu::ScopedRuntimeLock guard(&gRuntime);
+        gHealth.logBootSummary(gRuntime);
+        gHealth.logRuntimeSnapshot(gRuntime, nowMs);
+      }
+#if VLUU_HEADLESS_TEST
+      else if (strcmp(gSerialCmdBuf, "AP ON") == 0) {
+        if (!gWifi.isActive()) {
+          toggleWifiAp(nowMs);
+        }
+        Serial.printf("[headless] AP=%s SSID=%s IP=http://%s clients=%u\n",
+                      gWifi.isActive() ? "ON" : "OFF",
+                      gWifi.ssid(),
+                      gWifi.ipAddress(),
+                      static_cast<unsigned>(gWifi.clientCount()));
+      } else if (strcmp(gSerialCmdBuf, "AP OFF") == 0) {
+        if (gWifi.isActive()) {
+          toggleWifiAp(nowMs);
+        }
+        Serial.printf("[headless] AP=%s\n", gWifi.isActive() ? "ON" : "OFF");
+      } else if (strcmp(gSerialCmdBuf, "AP STATUS") == 0) {
+        Serial.printf("[headless] AP=%s SSID=%s IP=http://%s clients=%u\n",
+                      gWifi.isActive() ? "ON" : "OFF",
+                      gWifi.ssid(),
+                      gWifi.ipAddress(),
+                      static_cast<unsigned>(gWifi.clientCount()));
+      } else if (strcmp(gSerialCmdBuf, "MEM") == 0) {
+        samplePsramWatermark();
+        vluu::ScopedRuntimeLock guard(&gRuntime);
+        vluu::PlaybackStatus ps = gPlayback.status();
+        vluu::StorageStats st = gStorage.stats();
+        const char* activeId = gStorage.index().activeId();
+        Serial.printf(
+            "[headless-mem] up=%lums heap=%luB minHeap=%luB maxHeapBlk=%luB dmaFree=%luB "
+            "psram=%luB minPsramObs=%luB maxPsramBlk=%luB "
+            "wifi=%s(%u) active=%s items=%u used=%lu/%luB fsUsed=%lu/%luB "
+            "pb(asleep=%d pause=%d frame=%lu loop=%lu fin=%d) "
+            "dec(staticOk=%lu staticErr=%lu gifFrames=%lu gifErr=%lu lastUs=%lu maxUs=%lu disp3Deg=%lu)\n",
+            static_cast<unsigned long>(nowMs),
+            static_cast<unsigned long>(ESP.getFreeHeap()),
+            static_cast<unsigned long>(ESP.getMinFreeHeap()),
+            static_cast<unsigned long>(ESP.getMaxAllocHeap()),
+            static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_DMA)),
+            static_cast<unsigned long>(gRuntime.caps.psramAvailable ? ESP.getFreePsram() : 0UL),
+            static_cast<unsigned long>(gMinFreePsramObserved == UINT32_MAX ? 0UL : gMinFreePsramObserved),
+            static_cast<unsigned long>(gRuntime.caps.psramAvailable ? ESP.getMaxAllocPsram() : 0UL),
+            gWifi.isActive() ? "ON" : "OFF",
+            static_cast<unsigned>(gWifi.clientCount()),
+            activeId ? activeId : "null",
+            static_cast<unsigned>(gStorage.index().count()),
+            static_cast<unsigned long>(st.usedBytes),
+            static_cast<unsigned long>(st.totalBytes),
+            static_cast<unsigned long>(st.fsUsedBytes),
+            static_cast<unsigned long>(st.fsTotalBytes),
+            ps.asleep ? 1 : 0,
+            ps.paused ? 1 : 0,
+            static_cast<unsigned long>(ps.currentGifFrame),
+            static_cast<unsigned long>(ps.currentGifLoop),
+            ps.gifFinished ? 1 : 0,
+            static_cast<unsigned long>(gStaticDecodeCount),
+            static_cast<unsigned long>(gStaticDecodeErrors),
+            static_cast<unsigned long>(gGifFramesDecoded),
+            static_cast<unsigned long>(gGifDecodeErrors),
+            static_cast<unsigned long>(gGifLastFrameUs),
+            static_cast<unsigned long>(gGifMaxFrameUs),
+            static_cast<unsigned long>(gDecoder.compositor().disposal3DegradedCount()));
+      } else if (strcmp(gSerialCmdBuf, "RESET_WATERMARK") == 0) {
+        gMinFreePsramObserved = UINT32_MAX;
+        gGifMaxFrameUs = 0;
+        samplePsramWatermark();
+        Serial.printf("[headless] watermark_reset psram=%luB\n",
+                      static_cast<unsigned long>(gMinFreePsramObserved == UINT32_MAX ? 0UL : gMinFreePsramObserved));
+      } else if (strcmp(gSerialCmdBuf, "REBOOT") == 0) {
+        Serial.println("[headless] Rebooting cleanly...");
+        if (gWifi.isActive()) {
+          gHttp.stop();
+          gWifi.stop();
+        }
+        Serial.flush();
+        delay(100);
+        ESP.restart();
+      }
+#endif
+      gSerialCmdLen = 0;
+    } else if (gSerialCmdLen + 1 < sizeof(gSerialCmdBuf)) {
+      gSerialCmdBuf[gSerialCmdLen++] = c;
+    }
+  }
+}
+
 } // namespace
 
 void setup() {
   Serial.begin(VLUU_SERIAL_BAUD);
+  // Bounded wait for native USB-Serial/JTAG CDC enumeration; never stalls battery/headless boot.
+  const uint32_t serialWaitStart = millis();
+  while (!Serial && static_cast<uint32_t>(millis() - serialWaitStart) < VLUU_SERIAL_BOOT_WAIT_MS) {
+    delay(25);
+  }
   delay(150);
 
   const char* cfgErr = nullptr;
@@ -192,6 +331,10 @@ void setup() {
     Serial.println("[boot] WARNING: MediaDecoder buffer allocation failed; display playback unavailable.");
   }
 
+#if VLUU_HEADLESS_TEST
+  // Headless USB-only test build: do NOT configure provisional external button GPIOs.
+  Serial.println("[boot] Headless test mode: button GPIOs untouched; serial commands enabled (REPORT, PING, AP ON/OFF/STATUS, MEM, REBOOT).");
+#else
   // Configure provisional tactile button inputs.
   if (VLUU_PIN_BTN1 >= 0) {
     pinMode(VLUU_PIN_BTN1, VLUU_BTN_ACTIVE_LOW ? INPUT_PULLUP : INPUT);
@@ -199,12 +342,16 @@ void setup() {
   if (VLUU_PIN_BTN2 >= 0) {
     pinMode(VLUU_PIN_BTN2, VLUU_BTN_ACTIVE_LOW ? INPUT_PULLUP : INPUT);
   }
+#endif
 
   const uint32_t nowMs = millis();
   gBtn1.reset(nowMs, readButtonPressed(VLUU_PIN_BTN1));
   gBtn2.reset(nowMs, readButtonPressed(VLUU_PIN_BTN2));
   gPlayback.init(nowMs, gRuntime.settings, gStorage.index().count());
 
+#if VLUU_HEADLESS_TEST
+  samplePsramWatermark();
+#endif
   gHealth.logBootSummary(gRuntime);
   showCurrentOrFallbackScreen(nowMs);
 
@@ -216,6 +363,10 @@ void setup() {
 void loop() {
   const uint32_t nowMs = millis();
   gHealth.feedWatchdog();
+  handleSerialCommands(nowMs);
+#if VLUU_HEADLESS_TEST
+  samplePsramWatermark();
+#endif
 
   // 1. Poll physical buttons (debounced, mutually exclusive gestures).
   vluu::ButtonEvent ev1 = gBtn1.update(readButtonPressed(VLUU_PIN_BTN1), nowMs);
@@ -277,19 +428,33 @@ void loop() {
   }
 
   // 3. Cooperative playback, slideshow, sleep timeout, and GIF frame stepping.
+  const uint32_t tickNowMs = millis();
   vluu::PlaybackEffects tickFx;
   {
     vluu::ScopedRuntimeLock guard(&gRuntime);
-    tickFx = gPlayback.tick(nowMs);
+    tickFx = gPlayback.tick(tickNowMs);
   }
-  applyEffects(tickFx, nowMs);
+  applyEffects(tickFx, tickNowMs);
 
   if (tickFx.shouldAdvanceGifFrame && !gShowingWifiOverlay && !tickFx.asleep) {
     vluu::ScopedRuntimeLock guard(&gRuntime);
     if (tickFx.requestGifRewind) {
       gDecoder.rewindGif();
     }
+#if VLUU_HEADLESS_TEST
+    const uint32_t frameT0 = micros();
+#endif
     vluu::GifStepResult step = gDecoder.stepGifFrame(gDisplay);
+#if VLUU_HEADLESS_TEST
+    const uint32_t frameUs = static_cast<uint32_t>(micros() - frameT0);
+    if (step.ok && step.frameRendered) {
+      gGifFramesDecoded += 1;
+      gGifLastFrameUs = frameUs;
+      if (frameUs > gGifMaxFrameUs) gGifMaxFrameUs = frameUs;
+    } else if (!step.ok) {
+      gGifDecodeErrors += 1;
+    }
+#endif
     if (step.ok && step.frameRendered) {
       gPlayback.onGifFrameDecoded(nowMs, step.rawDelayMs, step.endOfStream);
     } else if (step.ok && step.endOfStream) {
@@ -302,7 +467,7 @@ void loop() {
   }
 
   // 4. Check on-demand Wi-Fi AP idle shutdown.
-  if (gWifi.isActive() && gWifi.checkIdleTimeout(nowMs)) {
+  if (gWifi.isActive() && gWifi.checkIdleTimeout(millis())) {
     gHttp.stop();
   }
 

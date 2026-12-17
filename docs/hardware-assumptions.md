@@ -1,6 +1,6 @@
 # Hardware Assumptions & Unresolved Risks
 
-Status: **unverified**. Hardware has not arrived. Nothing in this document is a confirmed specification, pin assignment, or electrical measurement. M0 records assumptions so they can be tested deliberately in M4.
+Status: **partially verified (M4.3–M4.7 USB-only MCU silicon & headless firmware verified; all peripherals, GPIOs, display, backlight, charger, switch, and battery remain UNVERIFIED)**. Nothing outside the MCU/flash/PSRAM/USB-CDC row below is a confirmed pin assignment or electrical measurement.
 
 > **Safety gate:** Never connect or charge a LiPo battery — and never apply USB power to a battery-connected board — until the actual board revision, charger IC, protection circuit, battery polarity/connector, and charge current have been identified and measured. Lithium cells can ignite or vent if charged incorrectly.
 
@@ -8,9 +8,9 @@ Status: **unverified**. Hardware has not arrived. Nothing in this document is a 
 
 | Item | Expected / assumed | Verification status | Why it matters |
 | --- | --- | --- | --- |
-| MCU board | ESP32-S3 Super Mini, expected ESP32-S3FH4R2 | **Unverified** | “Super Mini” boards vary by vendor, flash, PSRAM, pin breakout, USB bridge, and regulator. Confirm markings, module datasheet and schematic. |
-| Flash | 4 MB | **Unverified** | Partition table, OTA vs no-OTA, LittleFS size and firmware headroom depend on it. |
-| PSRAM | 2 MB | **Unverified** | GIF decode buffers and image scaling strategy depend on PSRAM presence/type. Firmware must not assume it until read at boot. |
+| MCU board | ESP32-S3 Super Mini (`ESP32-S3FH4R2`, QFN56 rev v0.2) | **Silicon verified (M4.3); PCB LDO/pinout unverified** | `esptool` confirmed `ESP32-S3 (QFN56) rev v0.2`, 40 MHz XTAL, 240 MHz CPU, native USB-Serial/JTAG (`303A:1001`). LDO rating, PCB pinout silkscreen, and charger circuitry still require physical inspection. |
+| Flash | 4 MB (`4,194,304 B`, XMC `46:4016`, quad 3.3 V, QIO @ 80 MHz) | **Verified (M4.3–M4.7)** | Confirmed via `esptool flash-id`, runtime `esp_flash_get_size()`, and full `vluu_4mb.csv` + LittleFS bring-up. |
+| PSRAM | 2 MB (`2,097,152 B`, `AP_3v3` QSPI @ 80 MHz) | **Verified (M4.3–M4.7)** | Confirmed via `qio_qspi` (`psramFound() = 1`, `0` mismatches on 256 KiB + 512 KiB R/W tests, `~1.69 MiB` free under concurrent Wi-Fi + GIF decode). |
 | Display | ST7789VW, 1.3-inch IPS TFT, 240 × 240, SPI | **Unverified** | Controller variant, init sequence, colour order, inversion, gamma, SPI mode and max clock must be confirmed on the real panel. |
 | Backlight | Unknown drive (direct GPIO or transistor) | **Unverified** | Determines whether PWM dimming is safe and what brightness range is usable. Do not drive a backlight from a GPIO until current is measured. |
 | Battery | Protected 3.7 V LiPo 402030 | **Unverified** | Actual capacity, protection board, connector polarity, max charge/discharge current and temperature behaviour must be confirmed. |

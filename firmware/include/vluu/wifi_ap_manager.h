@@ -32,7 +32,7 @@ class WifiApManager {
   char deviceId_[16] = "VLUU-0000";
   char password_[65] = VLUU_AP_DEFAULT_PASSWORD;
   bool active_ = false;
-  uint32_t lastActivityMs_ = 0;
+  volatile uint32_t lastActivityMs_ = 0;
 };
 
 } // namespace vluu

@@ -1,6 +1,6 @@
-# VLUU Firmware (M3)
+# VLUU Firmware (M3 / M4 Headless Bring-Up)
 
-Status: **M3 implemented, compiled for ESP32-S3, and verified via host-side C++ & mock-HTTP test suites.** Physical hardware has not arrived; all GPIOs and electrical gates remain **provisional and unverified until M4**.
+Status: **ESP32-S3FH4R2 silicon (4 MB QIO flash, 2 MB QSPI PSRAM, native USB-Serial/JTAG) and USB-only headless integration (LittleFS, SoftAP, embedded Studio, REST API, JPG/PNG/GIF decoding, concurrency, reboot persistence) verified on physical hardware in M4.3–M4.7.** Physical LCD, backlight, buttons, slide switch, charger, and battery remain **provisional and unverified**.
 
 ## Stack & Verified Dependencies
 
@@ -56,5 +56,10 @@ npm run mock:device        # Launch host-side HTTP mock server + embedded gzippe
 ## Safety & M4 Bring-Up Gate
 
 - **Do NOT connect or charge a LiPo battery** until every electrical check in [`docs/m4-hardware-checklist.md`](../docs/m4-hardware-checklist.md) has been completed and signed off.
+- **PlatformIO environments (`firmware/platformio.ini`):**
+  - `vluu-s3` *(default)*: production firmware with `TFT_eSPI` (provisional GPIOs, all electrical gates `0`).
+  - `vluu-s3-headless`: temporary M4 USB-only bench environment (`VLUU_HEADLESS_TEST=1`, excludes `TFT_eSPI`, skips external display/backlight/button GPIO init, adds serial `AP ON/OFF/STATUS`, `MEM`, `REBOOT`).
+  - `m4-diag`: minimal M4.3 silicon/flash/PSRAM diagnostic firmware (`src/diag/m4_hw_diag.cpp`, zero external GPIO init).
+- M4.3–M4.7 headless integration report: [`docs/m4-headless-report.md`](../docs/m4-headless-report.md).
 - REST API contract: [`docs/api-contract.md`](../docs/api-contract.md).
 - M3 engineering report: [`docs/m3-report.md`](../docs/m3-report.md).

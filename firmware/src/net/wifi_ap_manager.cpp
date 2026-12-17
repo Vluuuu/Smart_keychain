@@ -70,7 +70,9 @@ void WifiApManager::touchActivity(uint32_t nowMs) {
 
 bool WifiApManager::checkIdleTimeout(uint32_t nowMs) {
   if (!active_ || VLUU_AP_IDLE_TIMEOUT_MS == 0) return false;
-  if (static_cast<uint32_t>(nowMs - lastActivityMs_) >= VLUU_AP_IDLE_TIMEOUT_MS) {
+  // Signed difference prevents unsigned underflow when httpd touches activity with a fresher millis().
+  const uint32_t lastMs = lastActivityMs_;
+  if (static_cast<int32_t>(nowMs - lastMs) >= static_cast<int32_t>(VLUU_AP_IDLE_TIMEOUT_MS)) {
     Serial.println("[wifi] AP idle timeout elapsed; shutting down AP to conserve battery.");
     stop();
     return true;

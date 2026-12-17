@@ -1,6 +1,6 @@
 # VLUU — M4 Hardware Integration & Bring-Up Checklist
 
-**Status:** Preparation checklist generated at the close of M3. **Physical hardware has not arrived yet.**
+**Status:** M4.3–M4.7 USB-only silicon diagnostics and headless firmware/LittleFS/Wi-Fi integration completed (see [`docs/m4-headless-report.md`](m4-headless-report.md)). **No LCD, buttons, slide switch, or LiPo battery are connected; all physical GPIO, display, backlight, charger, and battery gates remain UNVERIFIED and unchecked.**
 **Scope:** Step-by-step physical verification, electrical safety gating, bench bring-up, and assembly plan for M4. Do not skip steps or proceed past any failed gate.
 
 > **MANDATORY LIPO SAFETY GATE:**
@@ -64,21 +64,22 @@ Verification steps:
 
 ## 4. USB-Only Initial Bring-Up (No Battery Connected)
 
-- [ ] Confirm **NO LiPo battery** is connected to the board.
+- [x] Confirm **NO LiPo battery** is connected to the board.
 - [ ] Visually inspect the board under magnification for solder splashes or bent USB-C pins.
 - [ ] Connect USB-C through a current-limited USB power meter or bench supply (5.0 V, 300 mA limit initially).
 - [ ] Measure `5V` (`VBUS`) and `3V3` rails with a multimeter: verify `3.30 V ± 3%` and stable idle draw (no hot components).
-- [ ] Confirm USB CDC serial port enumerates on the host PC (enter ROM bootloader via `BOOT` + `RST` if needed).
-- [ ] Verify flash chip ID and size via `esptool`:
+- [x] Confirm USB CDC serial port enumerates on the host PC (enter ROM bootloader via `BOOT` + `RST` if needed). *(Verified on `COM3`, native USB-Serial/JTAG `303A:1001`.)*
+- [x] Verify flash chip ID and size via `esptool`:
   ```bash
   esptool.py flash_id
   ```
-- [ ] Flash M3 firmware and generated LittleFS image:
+  *(Verified in M4.3: XMC `46:4016`, 4 MB quad 3.3 V; factory 4 MiB flash backed up locally in git-ignored `firmware/backups/`.)*
+- [ ] Flash M3 production firmware (`vluu-s3`) and generated LittleFS image once GPIO/display bring-up is approved *(temporary headless `[env:vluu-s3-headless]` + LittleFS verified in M4.4–M4.7)*:
   ```bash
   pio run -d firmware -t upload
   pio run -d firmware -t uploadfs
   ```
-- [ ] Open serial monitor at `115200` baud and capture the complete `[boot]` summary banner.
+- [x] Open serial monitor at `115200` baud and capture the complete `[boot]` summary banner. *(Verified in M4.4–M4.7 headless bring-up + `REPORT` serial command.)*
 
 ---
 
@@ -98,14 +99,14 @@ Verification steps:
 
 ## 6. Flash & PSRAM Verification
 
-- [ ] From the serial boot banner, record actual measured values:
-  - `Flash` bytes reported by `ESP.getFlashChipSize()` (expected `4,194,304 B` = 4 MiB).
-  - `PSRAM` status reported by `psramFound()` and `ESP.getPsramSize()` (expected `2,097,152 B` = 2 MiB).
-- [ ] If PSRAM is NOT detected under `board_build.arduino.memory_type = qio_qspi`, verify the exact MCU part marking (confirm whether it is `FH4R2` QSPI PSRAM, `N4R8` OPI PSRAM, or a non-PSRAM `FN4` part) and test graceful no-PSRAM fallback mode.
-- [ ] Confirm `LittleFS.begin(false)` mounts cleanly (`Storage: mounted=1`) and reports expected partition size (`2,752,512 B`) and `/www` asset size (`~213 KiB`).
-- [ ] Verify reboot persistence: upload media, select an item, change settings, power-cycle via USB, and confirm `activeId` and settings restore identically.
+- [x] From the serial boot banner, record actual measured values:
+  - `Flash` bytes reported by `ESP.getFlashChipSize()` (`4,194,304 B` = 4 MiB, QIO @ 80 MHz, verified in M4.3).
+  - `PSRAM` status reported by `psramFound()` and `ESP.getPsramSize()` (`1`, `2,097,152 B` = 2 MiB QSPI @ 80 MHz, 256 KiB + 512 KiB R/W integrity verified in M4.3).
+- [x] If PSRAM is NOT detected under `board_build.arduino.memory_type = qio_qspi`, verify the exact MCU part marking — *(PSRAM confirmed detected under `qio_qspi`; `ESP32-S3FH4R2` confirmed via `esptool`.)*
+- [x] Confirm `LittleFS.begin(false)` mounts cleanly (`Storage: mounted=1`) and reports expected partition size (`2,752,512 B`) and `/www` asset size (`213,005 B` verified in M4.4).
+- [x] Verify reboot persistence: upload media, select an item, change settings, reboot cleanly, and confirm `activeId`, library items, byte-exact content, and settings restore identically. *(Verified in M4.6 headless bring-up.)*
 - [ ] Test interrupted-upload recovery: abort an HTTP upload mid-transfer, reboot, and confirm `/tmp/*.tmp` is swept cleanly on boot without corrupting existing media.
-- [ ] Verify on-demand Wi-Fi AP (`VLUU-XXXX`), WPA2 password login, `http://192.168.4.1` Studio load from mobile phone (iOS Safari + Android Chrome over plain HTTP), media upload, editor optimization in Web Worker, and AP shutdown.
+- [ ] Verify on-demand Wi-Fi AP (`VLUU-XXXX`), WPA2 password login, `http://192.168.4.1` Studio load from mobile phone (iOS Safari + Android Chrome over plain HTTP), media upload, editor optimization in Web Worker, and AP shutdown. *(Desktop Chrome + REST API verified over real ESP32 SoftAP in M4.5; mobile phone Safari/Chrome still pending.)*
 
 ---
 

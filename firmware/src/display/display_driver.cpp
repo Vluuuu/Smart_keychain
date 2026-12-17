@@ -1,11 +1,15 @@
 #include "vluu/display_driver.h"
 
 #include <Arduino.h>
+
+#if !VLUU_HEADLESS_TEST
 #include <TFT_eSPI.h>
+#endif
 
 namespace vluu {
 namespace {
 
+#if !VLUU_HEADLESS_TEST
 TFT_eSPI gTft = TFT_eSPI(VLUU_DISPLAY_WIDTH, VLUU_DISPLAY_HEIGHT);
 
 constexpr uint8_t kSt7789SlpIn = 0x10;
@@ -16,6 +20,7 @@ constexpr uint8_t kSt7789DispOn = 0x29;
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR < 3
 constexpr uint8_t kBacklightLedcChannel = 0;
 #endif
+#endif
 
 } // namespace
 
@@ -24,6 +29,12 @@ bool DisplayDriver::begin(const DisplayConfig& cfg) {
   sleeping_ = false;
   pwmAttached_ = false;
 
+#if VLUU_HEADLESS_TEST
+  // Headless USB-only test build: never initialize SPI, TFT, or backlight GPIOs.
+  initialized_ = false;
+  Serial.println("[display] Headless test mode (VLUU_HEADLESS_TEST=1): external TFT/SPI/BL GPIOs untouched.");
+  return false;
+#else
   gTft.init();
   gTft.setRotation(cfg_.rotation & 0x03U);
   gTft.invertDisplay(cfg_.invertColors);
@@ -57,25 +68,45 @@ bool DisplayDriver::begin(const DisplayConfig& cfg) {
                 static_cast<int>(cfg_.offsetY),
                 pwmAttached_ ? 1 : 0);
   return true;
+#endif
 }
 
 void DisplayDriver::pushFramebuffer(const uint16_t* rgb565) {
+#if VLUU_HEADLESS_TEST
+  (void)rgb565;
+  return;
+#else
   if (!initialized_ || sleeping_ || !rgb565) return;
   gTft.startWrite();
   gTft.pushImage(cfg_.offsetX, cfg_.offsetY, VLUU_DISPLAY_WIDTH, VLUU_DISPLAY_HEIGHT, rgb565);
   gTft.endWrite();
+#endif
 }
 
 void DisplayDriver::pushRect(int16_t x, int16_t y, uint16_t w, uint16_t h, const uint16_t* rgb565) {
+#if VLUU_HEADLESS_TEST
+  (void)x;
+  (void)y;
+  (void)w;
+  (void)h;
+  (void)rgb565;
+  return;
+#else
   if (!initialized_ || sleeping_ || !rgb565 || w == 0 || h == 0) return;
   gTft.startWrite();
   gTft.pushImage(x + cfg_.offsetX, y + cfg_.offsetY, w, h, rgb565);
   gTft.endWrite();
+#endif
 }
 
 void DisplayDriver::fillScreen(uint16_t rgb565) {
+#if VLUU_HEADLESS_TEST
+  (void)rgb565;
+  return;
+#else
   if (!initialized_) return;
   gTft.fillScreen(rgb565);
+#endif
 }
 
 void DisplayDriver::showStatusScreen(
@@ -83,6 +114,13 @@ void DisplayDriver::showStatusScreen(
     const char* line1,
     const char* line2,
     const char* line3) {
+#if VLUU_HEADLESS_TEST
+  (void)title;
+  (void)line1;
+  (void)line2;
+  (void)line3;
+  return;
+#else
   if (!initialized_ || sleeping_) return;
   gTft.fillScreen(0x0000);
   gTft.setTextWrap(true);
@@ -107,6 +145,7 @@ void DisplayDriver::showStatusScreen(
     gTft.setCursor(16, 140);
     gTft.println(line3);
   }
+#endif
 }
 
 void DisplayDriver::setBrightnessPercent(int32_t percent) {
@@ -119,6 +158,12 @@ void DisplayDriver::setBrightnessPercent(int32_t percent) {
 }
 
 void DisplayDriver::setSleep(bool sleep) {
+#if VLUU_HEADLESS_TEST
+  if (sleeping_ == sleep) return;
+  sleeping_ = sleep;
+  Serial.printf("[display] Headless sleep state=%d (no SPI/BL hardware).\n", sleeping_ ? 1 : 0);
+  return;
+#else
   if (!initialized_ || sleeping_ == sleep) return;
   sleeping_ = sleep;
   if (sleep) {
@@ -139,9 +184,15 @@ void DisplayDriver::setSleep(bool sleep) {
     applyBacklightHardware(brightnessPercent_, false);
     Serial.println("[display] Woke from display sleep (SLPOUT + DISPON).");
   }
+#endif
 }
 
 void DisplayDriver::applyBacklightHardware(int32_t percent, bool forceOff) {
+#if VLUU_HEADLESS_TEST
+  (void)percent;
+  (void)forceOff;
+  return;
+#else
   if (!pwmAttached_ || !cfg_.backlightPwmVerified || VLUU_PIN_TFT_BL < 0) {
     return; // Intentionally no-op until M4 verifies backlight current/driver.
   }
@@ -154,6 +205,7 @@ void DisplayDriver::applyBacklightHardware(int32_t percent, bool forceOff) {
   ledcWrite(static_cast<uint8_t>(VLUU_PIN_TFT_BL), duty);
 #else
   ledcWrite(kBacklightLedcChannel, duty);
+#endif
 #endif
 }
 

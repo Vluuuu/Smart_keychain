@@ -198,9 +198,10 @@ PlaybackEffects PlaybackFsm::tick(uint32_t nowMs) {
 
   // 1. Check idle sleep timeout (0 means never sleep).
   // Note: automatic slideshow advances deliberately do NOT update lastActivityMs_.
+  // Signed difference guards against cross-task millis() updates slightly ahead of loop()'s nowMs.
   if (!asleep_ && settings_.sleepTimeoutSec > 0) {
     uint32_t timeoutMs = static_cast<uint32_t>(settings_.sleepTimeoutSec) * 1000UL;
-    if (static_cast<uint32_t>(nowMs - lastActivityMs_) >= timeoutMs) {
+    if (static_cast<int32_t>(nowMs - lastActivityMs_) >= static_cast<int32_t>(timeoutMs)) {
       asleep_ = true;
       fx.sleepChanged = true;
       fx.asleep = true;
@@ -214,7 +215,7 @@ PlaybackEffects PlaybackFsm::tick(uint32_t nowMs) {
   // 2. Check automatic slideshow advance (when enabled, not paused, and >= 2 items).
   if (settings_.slideshowEnabled && !paused_ && itemCount_ >= 2 && settings_.slideshowIntervalSec > 0) {
     uint32_t intervalMs = static_cast<uint32_t>(settings_.slideshowIntervalSec) * 1000UL;
-    if (static_cast<uint32_t>(nowMs - lastSlideshowAdvanceMs_) >= intervalMs) {
+    if (static_cast<int32_t>(nowMs - lastSlideshowAdvanceMs_) >= static_cast<int32_t>(intervalMs)) {
       lastSlideshowAdvanceMs_ = nowMs;
       fx.mediaStep = 1;
       return fx; // Media change takes precedence over decoding old GIF frame.
